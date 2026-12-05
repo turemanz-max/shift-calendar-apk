@@ -99,7 +99,7 @@ class MainActivity : AppCompatActivity() {
                     view?.evaluateJavascript(
                         "(function(){try{var s=JSON.parse(localStorage.getItem('shift4x2_alarm_app_v4')||'{}');return String(s.myTeam!=null?s.myTeam:1);}catch(e){return '1';}})()"
                     ) { res ->
-                        val idx = res?.replace(""", "")?.trim()?.toIntOrNull() ?: 1
+                        val idx = res?.replace("\"", "")?.trim()?.toIntOrNull() ?: 1
                         val teamLetter = listOf("A", "B", "C", "D").getOrElse(idx) { "B" }
                         getSharedPreferences("shift_prefs", Context.MODE_PRIVATE)
                             .edit().putString("my_team", teamLetter).apply()
