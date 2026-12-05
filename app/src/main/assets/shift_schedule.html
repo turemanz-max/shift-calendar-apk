@@ -85,32 +85,11 @@
           <i data-lucide="moon" class="w-3.5 h-3.5"></i>
         </button>
       </div>
-
-      <div class="flex items-center justify-center">
-        <button id="openSettingsBtn" type="button" class="whitespace-nowrap inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition-colors">
-          <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i>
-          <span id="settingsBtnText">근무 설정</span>
-        </button>
-        <button id="openEqModalBtn" type="button" class="hidden whitespace-nowrap items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white transition-colors shadow-sm">
-          <i data-lucide="sliders" class="w-3.5 h-3.5"></i>
-          <span>이퀄라이저</span>
-        </button>
-      </div>
-
-      <div class="flex justify-end shrink-0">
-        <button id="directInstallBtn" type="button" class="shrink-0 whitespace-nowrap inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold bg-emerald-600 text-white hover:bg-emerald-700 transition-colors shadow-sm">
-          <i data-lucide="download" class="w-3.5 h-3.5 sm:w-4 sm:h-4"></i>
-          <span>앱 설치</span>
-        </button>
-        <button id="musicDeleteModeBtn" type="button" class="hidden shrink-0 whitespace-nowrap items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold bg-rose-50 text-rose-600 border border-rose-200 hover:bg-rose-100 transition-colors">
-          <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-          <span id="musicDeleteModeBtnTxt">음악 삭제</span>
-        </button>
-      </div>
+      <span id="appBrandBadge" class="text-xs font-extrabold text-indigo-700 tracking-tight">교대근무표</span>
     </div>
   </header>
 
-  <main class="max-w-6xl mx-auto px-3 sm:px-4 pt-3 pb-20 space-y-3">
+  <main class="max-w-6xl mx-auto px-3 sm:px-4 pt-3 pb-[122px] space-y-3">
     <section class="space-y-3">
 
       <!-- Tab 1: Monthly Shift Calendar (Top) -->
@@ -125,7 +104,7 @@
               <button id="nextMonthBtn" type="button" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-600 transition-colors shrink-0" aria-label="다음 달">
                 <i data-lucide="chevron-right" class="w-5 h-5"></i>
               </button>
-              <button id="goTodayBtn" type="button" class="ml-0.5 px-2 py-1 rounded-lg text-[11px] sm:text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition-colors shrink-0">오늘</button>
+              <button id="goTodayBtn" type="button" class="ml-0.5 px-3.5 py-1.5 rounded-xl text-sm font-bold bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100 shadow-sm transition-colors shrink-0">오늘</button>
             </div>
             <button id="calTodayMiniPill" type="button" class="shrink-0 bg-gradient-to-b from-blue-800 to-slate-950 text-white rounded-xl px-3 py-1.5 flex items-center gap-2 shadow-md border border-blue-500/35 hover:opacity-95 transition-opacity" title="오늘 날짜로 이동">
               <span id="calTodayMiniDate" class="text-xs sm:text-sm font-extrabold text-blue-100 tabular-nums leading-none">12/02</span>
@@ -156,19 +135,13 @@
         </div>
 
         <!-- Calendar Days Grid -->
-        <div id="calendarGrid" class="grid grid-cols-7 divide-x divide-y divide-slate-100">
+        <div id="calendarGrid" class="grid grid-cols-7 divide-x divide-y divide-slate-200 border-t border-slate-200">
           <!-- Populated by JS -->
         </div>
 
         <!-- Monthly Summary Footer -->
         <div id="monthlySummaryBar" class="px-3 py-2 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-between gap-1 text-[11px] sm:text-xs text-slate-600">
           <!-- Populated by JS -->
-        </div>
-        <!-- Monthly Memo -->
-        <div class="px-3 py-2 bg-white border-t border-slate-100 flex items-center gap-2">
-          <span class="text-xs font-semibold text-slate-500 shrink-0">월별 메모</span>
-          <input id="monthlyMemoInput" type="text" placeholder="이번 달 메모를 입력하세요..." class="flex-1 text-xs rounded-lg border border-slate-200 px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-          <button id="saveMonthlyMemoBtn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-white hover:bg-slate-900 transition-colors shrink-0">저장</button>
         </div>
       </div>
 
@@ -177,10 +150,7 @@
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="flex items-center gap-2">
             <span class="text-xs text-slate-300">오늘 내 근무 (<span id="myTeamBadgeLabel">B조</span>)</span>
-            <button id="openAlarmBtn" type="button" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[11px] font-bold bg-amber-400/20 text-amber-300 border border-amber-400/40 hover:bg-amber-400/30 transition-colors">
-              <span>⏰</span>
-              <span id="openAlarmBtnTxt">알람</span>
-            </button>
+
           </div>
           <span id="todayShiftBadge" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-sm font-bold bg-emerald-400 text-slate-950 shadow-sm">
             휴무 (종일 휴무)
@@ -231,6 +201,8 @@
                 <button type="button" data-override="야" class="override-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition-colors">야간</button>
                 <button type="button" data-override="휴" class="override-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition-colors">휴무</button>
                 <button type="button" data-override="휴가" class="override-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition-colors">휴가</button>
+                <button type="button" data-override="연차" class="override-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition-colors">연차</button>
+                <button type="button" data-override="반차" class="override-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition-colors">반차</button>
                 <button type="button" data-override="특주" class="override-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition-colors">주특</button>
                 <button type="button" data-override="특야" class="override-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition-colors">야특</button>
               </div>
@@ -244,15 +216,27 @@
       </div>
 
   <!-- Bottom Navigation Bar -->
-  <nav id="bottomNavBar" class="fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur border-t border-slate-200 shadow-lg">
-    <div class="max-w-3xl mx-auto grid grid-cols-2 h-16">
-      <button type="button" data-tab="calendar" class="bottom-tab-btn flex flex-col items-center justify-center gap-1 text-indigo-600 font-bold text-xs transition-colors">
-        <i data-lucide="calendar-days" class="w-5 h-5"></i>
-        <span>근무표 달력</span>
+  <nav id="bottomNavBar" class="fixed bottom-[54px] inset-x-2.5 sm:inset-x-auto sm:left-1/2 sm:-translate-x-1/2 sm:w-full sm:max-w-3xl z-30 bg-white/95 backdrop-blur border border-slate-200 rounded-2xl shadow-lg">
+    <div id="bottomNavGrid" class="grid grid-cols-5 h-14">
+      <button type="button" data-tab="calendar" class="bottom-tab-btn flex flex-col items-center justify-center gap-0.5 text-indigo-600 font-bold text-[11px] transition-colors">
+        <i data-lucide="calendar-days" class="w-4 h-4"></i>
+        <span>달력</span>
       </button>
-      <button type="button" data-tab="detail" class="bottom-tab-btn flex flex-col items-center justify-center gap-1 text-slate-500 font-semibold text-xs transition-colors">
-        <i data-lucide="calendar-check-2" class="w-5 h-5"></i>
-        <span>근무 변경·상세</span>
+      <button type="button" data-tab="detail" class="bottom-tab-btn flex flex-col items-center justify-center gap-0.5 text-slate-500 font-semibold text-[11px] transition-colors">
+        <i data-lucide="calendar-check-2" class="w-4 h-4"></i>
+        <span>변경·상세</span>
+      </button>
+      <button id="openAlarmBtn" type="button" class="flex flex-col items-center justify-center gap-0.5 text-amber-600 hover:text-amber-700 font-semibold text-[11px] transition-colors">
+        <i data-lucide="alarm-clock" class="w-4 h-4"></i>
+        <span id="openAlarmBtnTxt">알람</span>
+      </button>
+      <button id="openSalaryBtn" type="button" class="flex flex-col items-center justify-center gap-0.5 text-emerald-600 hover:text-emerald-700 font-semibold text-[11px] transition-colors">
+        <i data-lucide="wallet" class="w-4 h-4"></i>
+        <span id="openSalaryBtnTxt">급여</span>
+      </button>
+      <button id="openSettingsBtn" type="button" class="flex flex-col items-center justify-center gap-0.5 text-slate-600 hover:text-indigo-600 font-semibold text-[11px] transition-colors">
+        <i data-lucide="sliders-horizontal" class="w-4 h-4"></i>
+        <span id="settingsBtnText">근무 설정</span>
       </button>
     </div>
   </nav>
@@ -318,7 +302,7 @@
   <!-- Settings Modal -->
   <div id="settingsModal" class="fixed inset-0 z-40 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
     <div class="bg-white rounded-2xl max-w-lg w-full shadow-xl border border-slate-200 overflow-hidden">
-      <div class="p-4 border-b border-slate-100 flex items-center justify-between">
+      <div class="shrink-0 p-3.5 border-b border-slate-100 flex items-center justify-between bg-white">
         <h3 id="settingsModalTitle" class="text-base font-bold text-slate-900">교대 형태 및 근무 패턴 설정</h3>
         <button id="closeSettingsBtn" type="button" class="p-1 rounded-lg hover:bg-slate-100 text-slate-500">
           <i data-lucide="x" class="w-5 h-5"></i>
@@ -334,9 +318,13 @@
               <button type="button" data-lang="ja" class="lang-opt-btn py-1.5 rounded-lg text-xs font-bold border">日本語</button>
             </div>
           </div>
-          <div class="flex items-center justify-between sm:justify-end gap-2 pt-1">
+          <div id="krExtrasRow" class="flex items-center justify-between sm:justify-end gap-2 pt-1">
             <label for="showKrExtrasChk" id="lblShowKrExtras" class="text-xs font-semibold text-slate-700 cursor-pointer">한국 공휴일 · 음력 표시</label>
             <input id="showKrExtrasChk" type="checkbox" class="w-4 h-4 accent-indigo-600 cursor-pointer" />
+          </div>
+          <div class="flex items-center justify-between sm:justify-end gap-2 pt-1">
+            <label for="showSalaryChk" id="lblShowSalary" class="text-xs font-semibold text-slate-700 cursor-pointer">💰 급여 계산기 표시</label>
+            <input id="showSalaryChk" type="checkbox" checked class="w-4 h-4 accent-emerald-600 cursor-pointer" />
           </div>
         </div>
         <div>
@@ -486,6 +474,126 @@
     </div>
   </div>
 
+  <!-- Salary Calculator Modal -->
+  <div id="salaryModal" class="fixed inset-0 z-40 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-3 sm:p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full max-h-[85vh] flex flex-col shadow-xl border border-slate-200 overflow-hidden">
+      <div class="shrink-0 p-3.5 border-b border-slate-100 flex items-center justify-between bg-white">
+        <h3 id="salaryModalTitle" class="text-base font-bold text-slate-900 flex items-center gap-1.5">
+          <span>💰</span>
+          <span>월별 예상 급여 계산기</span>
+        </h3>
+        <button id="closeSalaryBtn" type="button" class="p-1 rounded-lg hover:bg-slate-100 text-slate-500">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div class="flex-1 min-h-0 overflow-y-auto p-4 space-y-3 text-xs">
+        <div id="salaryMonthSummaryLine" class="p-2.5 rounded-xl bg-indigo-50 border border-indigo-100 text-indigo-800 font-semibold"></div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label for="salHourlyInput" class="block font-semibold text-slate-700 mb-1">시급 (원)</label>
+            <input id="salHourlyInput" type="number" min="0" step="10" value="10030" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs font-bold tabular-nums focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <div>
+            <label for="salShiftHoursInput" class="block font-semibold text-slate-700 mb-1">1교대 총 시간 (h)</label>
+            <input id="salShiftHoursInput" type="number" min="1" max="24" step="0.5" value="12" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs font-bold tabular-nums focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <div>
+            <label for="salBreakHoursInput" class="block font-semibold text-slate-700 mb-1">휴식시간 (h 차감)</label>
+            <input id="salBreakHoursInput" type="number" min="0" max="12" step="0.5" value="1.5" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs font-bold tabular-nums focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <div>
+            <label for="salOtHoursInput" class="block font-semibold text-slate-700 mb-1">추가 연장시간 (h)</label>
+            <input id="salOtHoursInput" type="number" min="0" step="0.5" value="0" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs font-bold tabular-nums focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <div>
+            <label for="salOtMultInput" class="block font-semibold text-slate-700 mb-1">추가·특근 배율</label>
+            <input id="salOtMultInput" type="number" min="1" max="3" step="0.1" value="1.5" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs font-bold tabular-nums focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <div>
+            <label for="salDayBaseLimitInput" class="block font-semibold text-slate-700 mb-1">연장 기준시간 (h 초과)</label>
+            <input id="salDayBaseLimitInput" type="number" min="1" max="24" step="0.5" value="8" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs font-bold tabular-nums focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <div>
+            <label for="salDayBonusInput" class="block font-semibold text-slate-700 mb-1">8h초과 가산 (+배율)</label>
+            <input id="salDayBonusInput" type="number" min="0" max="2" step="0.1" value="0.5" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs font-bold tabular-nums focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <div>
+            <label for="salNightHoursInput" class="block font-semibold text-slate-700 mb-1">야간 적용시간 (22~06시)</label>
+            <input id="salNightHoursInput" type="number" min="0" max="12" step="0.5" value="7" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs font-bold tabular-nums focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <div>
+            <label for="salNightBonusInput" class="block font-semibold text-slate-700 mb-1">야간 가산 (+배율)</label>
+            <input id="salNightBonusInput" type="number" min="0" max="2" step="0.1" value="0.5" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs font-bold tabular-nums focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+        </div>
+
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+          <div class="text-[11px] font-bold text-slate-700">수당 항목</div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label for="salFixedInput" class="block text-[11px] font-semibold text-slate-600 mb-1">고정수당 (원)</label>
+              <input id="salFixedInput" type="number" min="0" step="1000" value="0" class="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-bold tabular-nums" />
+            </div>
+            <div>
+              <label for="salMealInput" class="block text-[11px] font-semibold text-slate-600 mb-1">식대 (원)</label>
+              <input id="salMealInput" type="number" min="0" step="1000" value="0" class="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-bold tabular-nums" />
+            </div>
+            <div>
+              <label for="salTransportInput" class="block text-[11px] font-semibold text-slate-600 mb-1">교통비 (원)</label>
+              <input id="salTransportInput" type="number" min="0" step="1000" value="0" class="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-bold tabular-nums" />
+            </div>
+            <div>
+              <label for="salTaxRateInput" class="block text-[11px] font-semibold text-slate-600 mb-1">4대 보험 예상 (%)</label>
+              <input id="salTaxRateInput" type="number" min="0" max="30" step="0.1" value="9.4" class="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-bold tabular-nums" />
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-2 pt-1">
+            <div>
+              <label for="salOtherNameInput" class="block text-[11px] font-semibold text-slate-600 mb-1">기타수당 이름 변경</label>
+              <input id="salOtherNameInput" type="text" value="기타수당" placeholder="수당 이름 입력..." class="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold" />
+            </div>
+            <div>
+              <label for="salOtherAmountInput" class="block text-[11px] font-semibold text-slate-600 mb-1">금액 (원)</label>
+              <input id="salOtherAmountInput" type="number" min="0" step="1000" value="0" class="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-bold tabular-nums" />
+            </div>
+          </div>
+        </div>
+
+        <div class="p-3.5 rounded-2xl bg-slate-900 text-white space-y-1.5">
+          <div class="flex justify-between text-slate-300">
+            <span>기본 근무 (<span id="salNetShiftHoursTxt">10.5</span>h/일)</span>
+            <span id="salBasePayTxt" class="font-bold tabular-nums">0원</span>
+          </div>
+          <div class="flex justify-between text-slate-300">
+            <span>연장 가산 (<span id="salOverLimitLabel">8</span>h 초과분)</span>
+            <span id="salDayPayTxt" class="font-bold tabular-nums">0원</span>
+          </div>
+          <div class="flex justify-between text-slate-300">
+            <span>야간 가산 수당</span>
+            <span id="salNightPayTxt" class="font-bold tabular-nums">0원</span>
+          </div>
+          <div class="flex justify-between text-amber-300">
+            <span>특근·추가시간 (1.5배)</span>
+            <span id="salOtPayTxt" class="font-bold tabular-nums">0원</span>
+          </div>
+          <div class="flex justify-between text-slate-300">
+            <span>수당 합계 (고정·식대·교통·<span id="salOtherNameSummary">기타수당</span>)</span>
+            <span id="salExtraPayTxt" class="font-bold tabular-nums">0원</span>
+          </div>
+          <div class="pt-2 border-t border-white/15 flex justify-between items-baseline">
+            <span class="text-emerald-300 font-bold">세전 예상 급여</span>
+            <span id="salGrossPayTxt" class="text-lg font-extrabold text-emerald-300 tabular-nums">0원</span>
+          </div>
+          <div class="flex justify-between items-baseline text-[11px] text-slate-300">
+            <span>4대 보험 예상치 (<span id="salInsRateLabel">9.4</span>%) 공제 후</span>
+            <span id="salNetPayTxt" class="font-bold text-white tabular-nums">0원</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast Notification -->
   <div id="toastBox" class="fixed bottom-20 right-4 z-50 pointer-events-none opacity-0 transition-opacity duration-300">
     <div id="toastContent" class="bg-slate-900 text-white text-xs font-semibold px-4 py-2.5 rounded-xl shadow-lg flex items-center gap-2"></div>
@@ -516,8 +624,8 @@
           todayBtn: '오늘',
           dows: ['일', '월', '화', '수', '목', '금', '토'],
           teamSuffix: '조',
-          shiftShort: { '주': '주', '오': '오', '야': '야', '비': '비', '휴': '휴', '특주': '주특', '특야': '야특', '휴가': '휴가' },
-          shiftFull: { '주': '주간', '오': '오후', '야': '야간', '비': '비번', '휴': '휴무', '특주': '주간특근', '특야': '야간특근', '휴가': '휴가' },
+          shiftShort: { '주': '주', '오': '오', '야': '야', '비': '비', '휴': '휴', '특주': '주특', '특야': '야특', '휴가': '휴가', '연차': '연차', '반차': '반차' },
+          shiftFull: { '주': '주간', '오': '오후', '야': '야간', '비': '비번', '휴': '휴무', '특주': '주간특근', '특야': '야간특근', '휴가': '휴가', '연차': '연차', '반차': '반차' },
           myShiftToday: '오늘 내 근무',
           myTeamLabel: '내 근무조:',
           monthlyMemo: '월별 메모',
@@ -549,7 +657,8 @@
           repeatAll: '전체반복',
           repeatOne: '한곡반복',
           repeatOff: '반복끔',
-          showKrExtras: '한국 공휴일 · 음력 표시'
+          showKrExtras: '한국 공휴일 · 음력 표시',
+          showSalary: '💰 급여 계산기 표시'
         },
         en: {
           langBadge: 'EN',
@@ -558,8 +667,8 @@
           todayBtn: 'Today',
           dows: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
           teamSuffix: '',
-          shiftShort: { '주': 'D', '오': 'E', '야': 'N', '비': 'R', '휴': 'Off', '특주': 'OT-D', '특야': 'OT-N', '휴가': 'Vac' },
-          shiftFull: { '주': 'Day', '오': 'Evening', '야': 'Night', '비': 'Rest', '휴': 'Off', '특주': 'OT Day', '특야': 'OT Night', '휴가': 'Vacation' },
+          shiftShort: { '주': 'D', '오': 'E', '야': 'N', '비': 'R', '휴': 'Off', '특주': 'OT-D', '특야': 'OT-N', '휴가': 'Vac', '연차': 'Leave', '반차': 'Half' },
+          shiftFull: { '주': 'Day', '오': 'Evening', '야': 'Night', '비': 'Rest', '휴': 'Off', '특주': 'OT Day', '특야': 'OT Night', '휴가': 'Vacation', '연차': 'Annual Leave', '반차': 'Half-day' },
           myShiftToday: "Today's Shift",
           myTeamLabel: 'My Team:',
           monthlyMemo: 'Month Note',
@@ -591,7 +700,8 @@
           repeatAll: 'Repeat All',
           repeatOne: 'Repeat 1',
           repeatOff: 'Repeat Off',
-          showKrExtras: 'Show KR Holidays & Lunar'
+          showKrExtras: 'Show KR Holidays & Lunar',
+          showSalary: '💰 Show Salary Calculator'
         },
         ja: {
           langBadge: '日',
@@ -633,7 +743,8 @@
           repeatAll: '全曲リピート',
           repeatOne: '1曲リピート',
           repeatOff: 'リピートOFF',
-          showKrExtras: '韓国の祝日・旧暦を表示'
+          showKrExtras: '韓国の祝日・旧暦を表示',
+          showSalary: '💰 給与計算を表示'
         }
       };
 
@@ -753,8 +864,12 @@
         return (tr('shiftFull')[sh]) || sh;
       }
       function getShowKrExtras() {
+        if (currentLang !== 'ko') return false;
         if (typeof state.showKrExtras === 'boolean') return state.showKrExtras;
-        return currentLang === 'ko';
+        return true;
+      }
+      function getShowSalary() {
+        return state.showSalary !== false;
       }
 
       const TEAM_NAMES = ['A조', 'B조', 'C조', 'D조'];
@@ -868,7 +983,9 @@
         '휴': { label: '휴무', badgeClass: 'bg-emerald-100 text-emerald-800 border-emerald-200', heroClass: 'bg-emerald-400 text-slate-950' },
         '특주': { label: '주특', shortLabel: '주특', badgeClass: 'bg-amber-400 text-slate-950 border-amber-500', heroClass: 'bg-amber-400 text-slate-950' },
         '특야': { label: '야특', shortLabel: '야특', badgeClass: 'bg-zinc-800 text-white border-zinc-700', heroClass: 'bg-zinc-800 text-white' },
-        '휴가': { label: '휴가', badgeClass: 'bg-orange-600 text-white border-orange-700 rounded-full font-extrabold', heroClass: 'bg-orange-600 text-white', isCircle: true }
+        '휴가': { label: '휴가', badgeClass: 'bg-orange-600 text-white border-orange-700 rounded-full font-extrabold', heroClass: 'bg-orange-600 text-white', isCircle: true },
+        '연차': { label: '연차', badgeClass: 'bg-teal-600 text-white border-teal-700 rounded-full font-extrabold', heroClass: 'bg-teal-600 text-white', isCircle: true },
+        '반차': { label: '반차', badgeClass: 'bg-sky-500 text-white border-sky-600 rounded-full font-extrabold', heroClass: 'bg-sky-500 text-white', isCircle: true }
       };
 
       const DEFAULT_STATE = {
@@ -1094,6 +1211,8 @@
             if (sh === '오') return 'bg-teal-500 text-white';
             if (sh === '야' || sh === '특야') return 'bg-zinc-900 text-white border border-white/25';
             if (sh === '휴가') return 'bg-orange-600 text-white';
+            if (sh === '연차') return 'bg-teal-600 text-white';
+            if (sh === '반차') return 'bg-sky-500 text-white';
             return 'bg-emerald-500 text-slate-950';
           };
           const miniText = miniShort(todayShift);
@@ -1130,6 +1249,8 @@
           if (shift === '오') return `<span class="inline-flex items-center justify-center w-[30px] h-[30px] sm:w-9 sm:h-9 rounded-full text-xs sm:text-sm font-extrabold bg-teal-600 text-white shadow-sm">${txt}</span>`;
           if (shift === '야') return `<span class="shift-night-circle inline-flex items-center justify-center w-[30px] h-[30px] sm:w-9 sm:h-9 rounded-full text-xs sm:text-sm font-extrabold bg-zinc-800 text-white shadow-sm">${txt}</span>`;
           if (shift === '휴가') return `<span class="inline-flex items-center justify-center px-2 h-[30px] sm:h-9 rounded-full text-[11px] sm:text-xs font-extrabold bg-orange-600 text-white shadow-sm">${txt}</span>`;
+          if (shift === '연차') return `<span class="inline-flex items-center justify-center px-2 h-[30px] sm:h-9 rounded-full text-[11px] sm:text-xs font-extrabold bg-teal-600 text-white shadow-sm">${txt}</span>`;
+          if (shift === '반차') return `<span class="inline-flex items-center justify-center px-2 h-[30px] sm:h-9 rounded-full text-[11px] sm:text-xs font-extrabold bg-sky-500 text-white shadow-sm">${txt}</span>`;
           if (shift === '특주') return `<span class="inline-flex items-center justify-center px-2 h-[30px] sm:h-9 rounded-full text-[11px] sm:text-xs font-extrabold bg-amber-400 text-slate-950 shadow-sm">${txt}</span>`;
           if (shift === '특야') return `<span class="shift-night-circle inline-flex items-center justify-center px-2 h-[30px] sm:h-9 rounded-full text-[11px] sm:text-xs font-extrabold bg-zinc-800 text-white shadow-sm">${txt}</span>`;
           return `<span class="shift-off-text inline-flex items-center justify-center w-[30px] h-[30px] sm:w-9 sm:h-9 text-xs sm:text-sm font-extrabold text-rose-600">${txt}</span>`;
@@ -1142,9 +1263,9 @@
           const dObj = new Date(viewYear, viewMonth - 1, dNum);
           const shift = getShiftForTeamOnDate(state.myTeam, dObj);
           cells.push(`
-            <div class="min-h-[68px] sm:min-h-[84px] p-1 bg-white flex flex-col justify-between opacity-30 select-none">
-              <div class="text-[13px] sm:text-sm font-semibold text-slate-500 px-0.5">${dNum}</div>
-              <div class="flex justify-center pb-1.5">${renderShiftBadge(shift)}</div>
+            <div class="min-h-[58px] sm:min-h-[70px] p-1 bg-white flex flex-col items-center justify-start gap-1 opacity-30 select-none">
+              <div class="w-full text-[13px] sm:text-sm font-semibold text-slate-500 px-0.5">${dNum}</div>
+              <div class="flex justify-center">${renderShiftBadge(shift)}</div>
             </div>
           `);
         }
@@ -1161,25 +1282,27 @@
 
           const isToday = dStr === todayStr;
           const isSelected = dStr === selectedDateStr;
-          const hasMemo = Boolean(getTeamMemo(state.myTeam, dStr));
+          const dayMemoText = (getTeamMemo(state.myTeam, dStr) || '').trim();
+          const hasMemo = Boolean(dayMemoText);
           const hasOverride = Boolean(getTeamOverride(state.myTeam, dStr));
           const weekday = dObj.getDay();
           const holidayName = getHolidayName(dStr);
           const dayNumColor = (weekday === 0 || holidayName) ? 'text-rose-600' : weekday === 6 ? 'text-blue-600' : 'text-slate-800';
 
           cells.push(`
-            <button type="button" data-date="${dStr}" class="cal-day-btn text-left min-h-[68px] sm:min-h-[84px] flex flex-col justify-between transition-colors hover:bg-slate-50 focus:outline-none ${isSelected ? 'ring-2 ring-inset ring-blue-500 bg-sky-50/80' : 'bg-white'}">
-              <div class="w-full ${holidayName ? 'holiday-header-bar bg-rose-100/90 px-1 py-0.5' : 'px-1.5 pt-1'}">
+            <button type="button" data-date="${dStr}" class="cal-day-btn text-left min-h-[58px] sm:min-h-[70px] flex flex-col justify-start gap-1 pb-1.5 transition-colors hover:bg-slate-50 focus:outline-none ${isSelected ? 'ring-2 ring-inset ring-blue-500 bg-sky-50/80' : 'bg-white'}">
+              <div class="w-full ${holidayName ? 'holiday-header-bar bg-rose-100/90 px-0.5 py-0.5' : 'px-1 pt-0.5'}">
                 <div class="flex items-center justify-between gap-0.5 w-full">
-                  <span class="text-[13px] sm:text-sm font-bold shrink-0 leading-none ${isToday ? (holidayName ? 'w-5 h-5 rounded-full bg-rose-600 text-white flex items-center justify-center' : 'w-5 h-5 rounded-full bg-indigo-600 text-white flex items-center justify-center') : dayNumColor}">${day}</span>
+                  <span class="text-[12px] sm:text-sm font-bold shrink-0 leading-none ${isToday ? (holidayName ? 'w-5 h-5 rounded-full bg-rose-600 text-white flex items-center justify-center' : 'w-5 h-5 rounded-full bg-indigo-600 text-white flex items-center justify-center') : dayNumColor}">${day}</span>
                   ${holidayName
-                    ? `<span class="holiday-header-text text-[9px] font-bold text-rose-600 truncate">${holidayName}</span>`
-                    : `<div class="flex items-center gap-0.5">${hasOverride ? '<span class="w-1.5 h-1.5 rounded-full bg-rose-500" title="개인 근무 변경됨"></span>' : ''}${hasMemo ? '<span class="w-1.5 h-1.5 rounded-full bg-slate-500" title="메모 있음"></span>' : ''}</div>`
+                    ? `<span class="holiday-header-text text-[8px] sm:text-[9px] font-bold text-rose-600 tracking-tighter leading-none whitespace-nowrap">${holidayName}</span>`
+                    : `<div class="flex items-center gap-0.5">${hasOverride ? '<span class="w-1.5 h-1.5 rounded-full bg-rose-500" title="개인 근무 변경됨"></span>' : ''}</div>`
                   }
                 </div>
               </div>
-              <div class="w-full flex justify-center pb-1.5 pt-1">
+              <div class="w-full flex flex-col items-center gap-0.5">
                 ${renderShiftBadge(shift)}
+                ${hasMemo ? `<div class="w-full px-0.5 text-[8px] sm:text-[9px] text-indigo-700 font-semibold truncate text-center leading-tight">${dayMemoText.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</div>` : ''}
               </div>
             </button>
           `);
@@ -1225,6 +1348,8 @@
             <span>${sf['휴']} <strong class="text-emerald-700">${counts['휴']}${du}</strong></span>
             ${counts['특'] > 0 ? `<span>OT <strong class="text-rose-700">${counts['특']}${du}</strong></span>` : ''}
             ${counts['휴가'] > 0 ? `<span>${sf['휴가']} <strong class="text-rose-600">${counts['휴가']}${du}</strong></span>` : ''}
+            ${counts['연차'] > 0 ? `<span>${sf['연차']} <strong class="text-teal-600">${counts['연차']}${du}</strong></span>` : ''}
+            ${counts['반차'] > 0 ? `<span>${sf['반차']} <strong class="text-sky-600">${counts['반차']}${du}</strong></span>` : ''}
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <span>${tr('estHours')}: <strong class="text-slate-900">${totalHours}${tr('hoursUnit')}</strong> (${hrsPerShift}${tr('shiftHourUnit')})</span>
@@ -1289,35 +1414,21 @@
 
       let activeTab = 'calendar';
       function switchTab(tabName) {
-        activeTab = tabName;
-        const isCal = tabName === 'calendar';
-        const isDetail = tabName === 'detail';
-        const isMusic = tabName === 'music';
+        activeTab = (tabName === 'detail') ? 'detail' : 'calendar';
+        const isCal = activeTab === 'calendar';
+        const isDetail = activeTab === 'detail';
 
-        $('heroStatusCard').classList.toggle('hidden', !isCal);
-        $('tabCalendarSection').classList.toggle('hidden', !(isCal || isDetail));
-        $('tabDetailSection').classList.toggle('hidden', !isDetail);
-        $('tabMusicSection').classList.toggle('hidden', !isMusic);
-
-        if ($('openSettingsBtn')) $('openSettingsBtn').classList.toggle('hidden', isMusic);
-        if ($('directInstallBtn')) $('directInstallBtn').classList.toggle('hidden', isMusic);
-        if (false) {
-          $('openEqModalBtn').classList.toggle('hidden', !isMusic);
-          $('openEqModalBtn').classList.toggle('inline-flex', isMusic);
-        }
-        if (false) {
-          $('musicDeleteModeBtn').classList.toggle('hidden', !isMusic);
-          $('musicDeleteModeBtn').classList.toggle('inline-flex', isMusic);
-        }
-        if (!isMusic && isMusicDeleteMode) toggleMusicDeleteMode(false);
+        if ($('heroStatusCard')) $('heroStatusCard').classList.toggle('hidden', !isCal);
+        if ($('tabCalendarSection')) $('tabCalendarSection').classList.toggle('hidden', !(isCal || isDetail));
+        if ($('tabDetailSection')) $('tabDetailSection').classList.toggle('hidden', !isDetail);
 
         document.querySelectorAll('.bottom-tab-btn').forEach((btn) => {
-          const active = btn.dataset.tab === tabName;
-          btn.className = `bottom-tab-btn flex flex-col items-center justify-center gap-1 text-xs transition-colors ${active ? 'text-indigo-600 font-bold border-t-2 border-indigo-600' : 'text-slate-500 font-semibold hover:text-slate-800'}`;
+          const active = btn.dataset.tab === activeTab;
+          btn.className = `bottom-tab-btn flex flex-col items-center justify-center gap-0.5 text-[11px] transition-colors ${active ? 'text-indigo-600 font-bold' : 'text-slate-500 font-semibold hover:text-slate-800'}`;
         });
-        if (isMusic) drawVisualizer();
         if (!isDetail) window.scrollTo({ top: 0, behavior: 'smooth' });
       }
+
 
       document.querySelectorAll('.bottom-tab-btn').forEach((btn) => {
         btn.addEventListener('click', () => switchTab(btn.dataset.tab));
@@ -1379,11 +1490,11 @@
         setTeamOverride(editingTeamIdx, selectedDateStr, val);
         saveState();
         renderAll();
-        const labelMap = { '': '기본 패턴', '주': '주간', '오': '오후', '야': '야간', '휴': '휴무', '휴가': '휴가', '특주': '주특', '특야': '야특' };
+        const labelMap = { '': '기본 패턴', '주': '주간', '오': '오후', '야': '야간', '휴': '휴무', '휴가': '휴가', '연차': '연차', '반차': '반차', '특주': '주특', '특야': '야특' };
         showToast(`${selectedDateStr} ${TEAM_NAMES[editingTeamIdx]} 근무가 '${labelMap[val]}'(으)로 변경되었습니다.`);
       });
 
-      $('saveMonthlyMemoBtn').addEventListener('click', () => {
+      if ($('saveMonthlyMemoBtn')) $('saveMonthlyMemoBtn').addEventListener('click', () => {
         const ymKey = `${viewYear}-${String(viewMonth + 1).padStart(2, '0')}`;
         if (!state.monthlyMemos) state.monthlyMemos = {};
         const val = $('monthlyMemoInput').value.trim();
@@ -1503,34 +1614,19 @@
       function populateAlarmSoundSelect() {
         const sel = $('alarmSoundSelect');
         if (!sel) return;
-        const defaultOpt = currentLang === 'en' ? 'Default Alarm Sound' : currentLang === 'ja' ? 'デフォルトアラーム音' : '기본 알람음 (시스템)';
-        let html = `<option value="">${defaultOpt}</option>`;
-        if (state.alarmSoundUri && state.alarmSoundLabel && !musicTracks.some((t) => t.androidUri === state.alarmSoundUri)) {
-          html += `<option value="${state.alarmSoundUri}">🔔 ${state.alarmSoundLabel}</option>`;
+        const cur = state.alarmSoundUri || '';
+        sel.innerHTML = '';
+        const defOpt = document.createElement('option');
+        defOpt.value = '';
+        defOpt.textContent = currentLang === 'en' ? 'Default Alarm Sound' : currentLang === 'ja' ? 'デフォルトアラーム音' : '기본 알람음';
+        sel.appendChild(defOpt);
+        if (state.alarmSoundUri && state.alarmSoundLabel) {
+          const savedOpt = document.createElement('option');
+          savedOpt.value = state.alarmSoundUri;
+          savedOpt.textContent = state.alarmSoundLabel;
+          sel.appendChild(savedOpt);
         }
-        musicTracks.forEach((t) => {
-          if (t.androidUri) {
-            html += `<option value="${t.androidUri}">🎵 ${t.name}</option>`;
-          }
-        });
-        sel.innerHTML = html;
-        sel.value = state.alarmSoundUri || '';
-      }
-      window.onAndroidRingtonePicked = function(uri, label) {
-        state.alarmSoundUri = uri || '';
-        state.alarmSoundLabel = label || '';
-        saveState();
-        populateAlarmSoundSelect();
-        showToast(label ? `알람음: ${label}` : '기본 알람음으로 설정되었습니다.');
-      };
-      if ($('pickSystemRingtoneBtn')) {
-        $('pickSystemRingtoneBtn').addEventListener('click', () => {
-          if (hasAndroidBridge() && window.ShiftAndroid.pickAlarmRingtone) {
-            try { window.ShiftAndroid.pickAlarmRingtone(state.alarmSoundUri || ''); } catch (e) {}
-          } else {
-            showToast('폰 알람음 고르기는 안드로이드 APK에서 지원됩니다.');
-          }
-        });
+        sel.value = cur;
       }
       function openAlarmModal() {
         populateAlarmSoundSelect();
@@ -1736,7 +1832,7 @@
         }
       }
 
-      $('directInstallBtn').addEventListener('click', triggerAppInstall);
+      if ($('directInstallBtn')) $('directInstallBtn').addEventListener('click', triggerAppInstall);
       $('modalInstallBtn').addEventListener('click', triggerAppInstall);
 
       $('closeInstallShareBtn').addEventListener('click', () => {
@@ -1808,15 +1904,129 @@
         showToast(next === 'dark' ? '다크 모드로 전환되었습니다.' : '라이트 모드로 전환되었습니다.');
       });
 
+      // ================= SALARY CALCULATOR =================
+      const SALARY_CFG_KEY = 'shift_salary_cfg_v2';
+      let salaryCfg = {
+        hourly: 10030,
+        shiftHours: 12,
+        breakHours: 1.5,
+        otHours: 0,
+        otMult: 1.5,
+        dayBaseLimit: 8,
+        dayBonus: 0.5,
+        nightHours: 7,
+        nightBonus: 0.5,
+        taxRate: 9.4,
+        fixed: 0,
+        meal: 0,
+        transport: 0,
+        otherName: '기타수당',
+        otherAmount: 0
+      };
+      try {
+        const savedSal = JSON.parse(localStorage.getItem(SALARY_CFG_KEY) || 'null');
+        if (savedSal && typeof savedSal === 'object') salaryCfg = { ...salaryCfg, ...savedSal };
+      } catch (e) {}
+
+      function computeMonthlySalary() {
+        const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
+        const c = { '주': 0, '오': 0, '야': 0, '특주': 0, '특야': 0, '휴가': 0, '연차': 0, '반차': 0, '휴': 0 };
+        for (let d = 1; d <= daysInMonth; d++) {
+          const dObj = new Date(viewYear, viewMonth, d);
+          const sh = getShiftForTeamOnDate(state.myTeam, dObj);
+          if (c[sh] !== undefined) c[sh]++;
+        }
+        const hourly = Math.max(0, Number($('salHourlyInput').value) || 0);
+        const totalShiftH = Math.max(0, Number($('salShiftHoursInput').value) || 0);
+        const breakH = Math.max(0, Math.min(totalShiftH, Number($('salBreakHoursInput').value) || 0));
+        const workH = Math.max(0, totalShiftH - breakH);
+        const otExtraH = Math.max(0, Number($('salOtHoursInput').value) || 0);
+        const otMult = Math.max(1, Number($('salOtMultInput').value) || 1.5);
+        const dayBaseLimit = Math.max(1, Number($('salDayBaseLimitInput').value) || 8);
+        const dayBonus = Math.max(0, Number($('salDayBonusInput').value) || 0);
+        const nightApplyH = Math.max(0, Number($('salNightHoursInput').value) || 0);
+        const nightBonus = Math.max(0, Number($('salNightBonusInput').value) || 0);
+        const taxRate = Math.max(0, Math.min(30, Number($('salTaxRateInput').value) || 0));
+        const fixed = Math.max(0, Number($('salFixedInput').value) || 0);
+        const meal = Math.max(0, Number($('salMealInput').value) || 0);
+        const transport = Math.max(0, Number($('salTransportInput').value) || 0);
+        const otherName = ($('salOtherNameInput').value || '').trim() || '기타수당';
+        const otherAmount = Math.max(0, Number($('salOtherAmountInput').value) || 0);
+
+        salaryCfg = { hourly, shiftHours: totalShiftH, breakHours: breakH, otHours: otExtraH, otMult, dayBaseLimit, dayBonus, nightHours: nightApplyH, nightBonus, taxRate, fixed, meal, transport, otherName, otherAmount };
+        try { localStorage.setItem(SALARY_CFG_KEY, JSON.stringify(salaryCfg)); } catch (e) {}
+
+        const paidRegularShifts = c['주'] + c['오'] + c['야'] + c['휴가'] + c['연차'] + (c['반차'] * 0.5);
+        const basePay = Math.round(paidRegularShifts * workH * hourly);
+        const overHPerShift = Math.max(0, workH - dayBaseLimit);
+        const regularWorkShifts = c['주'] + c['오'] + c['야'];
+        const dayPay = Math.round(regularWorkShifts * overHPerShift * hourly * dayBonus);
+        const nightShifts = c['야'] + c['특야'];
+        const nightPay = Math.round(nightShifts * nightApplyH * hourly * nightBonus);
+        const otShifts = c['특주'] + c['특야'];
+        const otPay = Math.round(((otShifts * workH) + otExtraH) * hourly * otMult);
+        const extraTotal = fixed + meal + transport + otherAmount;
+        const gross = basePay + dayPay + nightPay + otPay + extraTotal;
+        const afterIns = Math.round(gross * (1 - taxRate / 100));
+
+        const fmt = (n) => n.toLocaleString('ko-KR') + '원';
+        if ($('salaryMonthSummaryLine')) {
+          $('salaryMonthSummaryLine').textContent = `${viewYear}년 ${viewMonth + 1}월 (${getTeamLabel(state.myTeam)}) · 주${c['주']} / 야${c['야']} / 특근${otShifts} / 연차·휴가${c['연차'] + c['휴가']} / 반차${c['반차']}`;
+        }
+        if ($('salNetShiftHoursTxt')) $('salNetShiftHoursTxt').textContent = String(workH);
+        if ($('salOverLimitLabel')) $('salOverLimitLabel').textContent = String(dayBaseLimit);
+        if ($('salOtherNameSummary')) $('salOtherNameSummary').textContent = otherName;
+        if ($('salInsRateLabel')) $('salInsRateLabel').textContent = String(taxRate);
+        if ($('salBasePayTxt')) $('salBasePayTxt').textContent = fmt(basePay);
+        if ($('salDayPayTxt')) $('salDayPayTxt').textContent = fmt(dayPay);
+        if ($('salNightPayTxt')) $('salNightPayTxt').textContent = fmt(nightPay);
+        if ($('salOtPayTxt')) $('salOtPayTxt').textContent = fmt(otPay);
+        if ($('salExtraPayTxt')) $('salExtraPayTxt').textContent = fmt(extraTotal);
+        if ($('salGrossPayTxt')) $('salGrossPayTxt').textContent = fmt(gross);
+        if ($('salNetPayTxt')) $('salNetPayTxt').textContent = fmt(afterIns);
+      }
+
+      function openSalaryModal() {
+        $('salHourlyInput').value = String(salaryCfg.hourly);
+        $('salShiftHoursInput').value = String(salaryCfg.shiftHours);
+        $('salBreakHoursInput').value = String(salaryCfg.breakHours);
+        $('salOtHoursInput').value = String(salaryCfg.otHours);
+        $('salOtMultInput').value = String(salaryCfg.otMult);
+        $('salDayBaseLimitInput').value = String(salaryCfg.dayBaseLimit ?? 8);
+        $('salDayBonusInput').value = String(salaryCfg.dayBonus ?? 0.5);
+        $('salNightHoursInput').value = String(salaryCfg.nightHours ?? 7);
+        $('salNightBonusInput').value = String(salaryCfg.nightBonus);
+        $('salTaxRateInput').value = String(salaryCfg.taxRate);
+        $('salFixedInput').value = String(salaryCfg.fixed);
+        $('salMealInput').value = String(salaryCfg.meal);
+        $('salTransportInput').value = String(salaryCfg.transport);
+        $('salOtherNameInput').value = salaryCfg.otherName || '기타수당';
+        $('salOtherAmountInput').value = String(salaryCfg.otherAmount);
+        computeMonthlySalary();
+        $('salaryModal').classList.remove('hidden');
+        $('salaryModal').classList.add('flex');
+      }
+      function closeSalaryModal() {
+        $('salaryModal').classList.add('hidden');
+        $('salaryModal').classList.remove('flex');
+      }
+      if ($('openSalaryBtn')) $('openSalaryBtn').addEventListener('click', openSalaryModal);
+      if ($('closeSalaryBtn')) $('closeSalaryBtn').addEventListener('click', closeSalaryModal);
+      if ($('salaryModal')) {
+        $('salaryModal').addEventListener('click', (e) => {
+          if (e.target === $('salaryModal')) closeSalaryModal();
+        });
+      }
+      ['salHourlyInput', 'salShiftHoursInput', 'salBreakHoursInput', 'salOtHoursInput', 'salOtMultInput', 'salDayBaseLimitInput', 'salDayBonusInput', 'salNightHoursInput', 'salNightBonusInput', 'salTaxRateInput', 'salFixedInput', 'salMealInput', 'salTransportInput', 'salOtherNameInput', 'salOtherAmountInput'].forEach((id) => {
+        if ($(id)) $(id).addEventListener('input', computeMonthlySalary);
+      });
+
       // ================= INIT =================
-      applyEQGains();
 
       function applyI18n() {
         document.documentElement.lang = currentLang;
         if ($('langCycleLabel')) $('langCycleLabel').textContent = tr('langBadge');
         if ($('settingsBtnText')) $('settingsBtnText').textContent = tr('settings');
-        const installSpan = $('directInstallBtn') && $('directInstallBtn').querySelector('span');
-        if (installSpan) installSpan.textContent = tr('install');
         if ($('goTodayBtn')) $('goTodayBtn').textContent = tr('todayBtn');
 
         const dowContainer = $('calendarGrid') && $('calendarGrid').previousElementSibling;
@@ -1826,10 +2036,9 @@
         }
 
         const navBtns = document.querySelectorAll('.bottom-tab-btn span');
-        if (navBtns.length === 3) {
+        if (navBtns.length >= 2) {
           navBtns[0].textContent = tr('tabCal');
           navBtns[1].textContent = tr('tabDetail');
-          navBtns[2].textContent = tr('tabMusic');
         }
 
         if ($('monthlyMemoInput')) $('monthlyMemoInput').placeholder = tr('monthlyMemoPh');
@@ -1845,35 +2054,30 @@
         if ($('dayMemoInput')) $('dayMemoInput').placeholder = tr('dayMemoPh');
         if ($('saveDayDetailBtn')) $('saveDayDetailBtn').textContent = tr('saveMemo');
         if ($('lblShowKrExtras')) $('lblShowKrExtras').textContent = tr('showKrExtras');
+        if ($('krExtrasRow')) {
+          const isKo = currentLang === 'ko';
+          $('krExtrasRow').classList.toggle('hidden', !isKo);
+          $('krExtrasRow').classList.toggle('flex', isKo);
+        }
+        if ($('lblShowSalary')) $('lblShowSalary').textContent = tr('showSalary');
+        if ($('openSalaryBtn')) {
+          const showSal = getShowSalary();
+          $('openSalaryBtn').classList.toggle('hidden', !showSal);
+          $('openSalaryBtn').classList.toggle('flex', showSal);
+          if ($('bottomNavGrid')) {
+            $('bottomNavGrid').classList.toggle('grid-cols-5', showSal);
+            $('bottomNavGrid').classList.toggle('grid-cols-4', !showSal);
+          }
+        }
+        if ($('openSalaryBtnTxt')) $('openSalaryBtnTxt').textContent = currentLang === 'en' ? 'Pay' : currentLang === 'ja' ? '給与' : '급여';
 
-        const eqSpan = $('openEqModalBtn') && $('openEqModalBtn').querySelector('span');
-        if (eqSpan) eqSpan.textContent = tr('eqBtn');
-        const addSpan = $('addMusicFilesBtn') && $('addMusicFilesBtn').querySelector('span');
-        if (addSpan) addSpan.textContent = tr('addMusic');
-        if ($('musicAddChoiceTitle')) $('musicAddChoiceTitle').textContent = currentLang === 'en' ? 'Add Music' : currentLang === 'ja' ? '音楽の追加方法' : '음악 추가 방식 선택';
-        if ($('pickMusicFilesOptTxt')) $('pickMusicFilesOptTxt').textContent = currentLang === 'en' ? 'Select Audio Files' : currentLang === 'ja' ? '音楽ファイルを選択 (複数可)' : '음악 파일 선택 (여러 곡)';
-        if ($('pickMusicAutoScanOptTxt')) $('pickMusicAutoScanOptTxt').textContent = currentLang === 'en' ? 'Auto Scan (Device Music)' : currentLang === 'ja' ? '自動スキャン (端末の音楽)' : '자동 스캔 (내 폰 음악)';
-        if ($('btAutoPlayLbl')) $('btAutoPlayLbl').textContent = currentLang === 'en' ? 'Auto-play on Car Bluetooth' : currentLang === 'ja' ? '車Bluetooth接続時に自動再生' : '자동차 블루투스 연결 시 자동 재생';
-        if ($('musicDeleteModeBtnTxt')) $('musicDeleteModeBtnTxt').textContent = currentLang === 'en' ? 'Delete' : currentLang === 'ja' ? '曲を削除' : '음악 삭제';
-        if ($('musicDeleteHintTxt')) $('musicDeleteHintTxt').textContent = currentLang === 'en' ? 'Select tracks or tap trash icon.' : currentLang === 'ja' ? '削除する曲を選択するかゴミ箱をタップ' : '삭제할 곡을 선택하거나 휴지통을 누르세요.';
-        if ($('deleteSelectedTracksBtn')) $('deleteSelectedTracksBtn').textContent = currentLang === 'en' ? 'Delete Selected' : currentLang === 'ja' ? '選択削除' : '선택 삭제';
-        if ($('deleteAllTracksBtn')) $('deleteAllTracksBtn').textContent = currentLang === 'en' ? 'Delete All' : currentLang === 'ja' ? 'すべて削除' : '전체 삭제';
-        if ($('doneDeleteModeBtn')) $('doneDeleteModeBtn').textContent = currentLang === 'en' ? 'Done' : currentLang === 'ja' ? '完了' : '완료';
-        if ($('musicSearchInput')) $('musicSearchInput').placeholder = currentLang === 'en' ? 'Search my audio files...' : currentLang === 'ja' ? '音楽ファイル名を検索...' : '내 음악 파일 이름 검색...';
-        if ($('musicReorderModeTxt')) $('musicReorderModeTxt').textContent = currentLang === 'en' ? 'Reorder' : currentLang === 'ja' ? '並替' : '순서 이동';
-        if ($('musicReorderHintTxt')) $('musicReorderHintTxt').innerHTML = (currentLang === 'en' ? 'Select tracks (multi), then tap ▲▼/TOP.' : currentLang === 'ja' ? '曲を選択(複数可)して ▲▼・TOP を押してください。' : '이동할 곡을 선택(다중 가능) 후 ▲▼·TOP을 누르세요.') + ` (<span id="reorderSelCount">${reorderSelectedIds.size}</span>)`;
-        if ($('doneReorderModeBtn')) $('doneReorderModeBtn').textContent = currentLang === 'en' ? 'Done' : currentLang === 'ja' ? '完了' : '완료';
-        if ($('renameTrackTitle')) $('renameTrackTitle').textContent = currentLang === 'en' ? 'Rename Track' : currentLang === 'ja' ? '曲名の変更' : '곡 이름 변경';
-        if ($('renameTrackInput')) $('renameTrackInput').placeholder = currentLang === 'en' ? 'Enter display name' : currentLang === 'ja' ? '表示する曲名を入力' : '표시할 곡 이름을 입력하세요';
-        if ($('cancelRenameTrackBtn')) $('cancelRenameTrackBtn').textContent = currentLang === 'en' ? 'Cancel' : currentLang === 'ja' ? 'キャンセル' : '취소';
-        if ($('saveRenameTrackBtn')) $('saveRenameTrackBtn').textContent = tr('save');
-        updateRepeatBtnUI();
 
         document.querySelectorAll('.lang-opt-btn').forEach((b) => {
           const active = b.dataset.lang === currentLang;
           b.className = `lang-opt-btn py-1.5 rounded-lg text-xs font-bold border transition-colors ${active ? 'border-indigo-600 bg-indigo-600 text-white' : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'}`;
         });
         if ($('showKrExtrasChk')) $('showKrExtrasChk').checked = getShowKrExtras();
+        if ($('showSalaryChk')) $('showSalaryChk').checked = getShowSalary();
 
         // Calendar Legend
         if ($('calendarLegendBar')) {
@@ -1886,6 +2090,8 @@
             <span class="shift-off-text inline-flex items-center gap-1 font-bold text-rose-600">${ss['휴']}</span>
             <span class="inline-flex items-center gap-1"><span class="px-2 py-0.5 rounded-full bg-amber-400 text-slate-950 font-bold text-[10px]">${ss['특주']}</span><span class="shift-night-circle px-2 py-0.5 rounded-full bg-zinc-800 text-white font-bold text-[10px]">${ss['특야']}</span></span>
             <span class="inline-flex items-center justify-center px-2.5 py-0.5 rounded-full bg-orange-600 text-white font-bold text-[11px]">${ss['휴가']}</span>
+            <span class="inline-flex items-center justify-center px-2.5 py-0.5 rounded-full bg-teal-600 text-white font-bold text-[11px]">${ss['연차']}</span>
+            <span class="inline-flex items-center justify-center px-2.5 py-0.5 rounded-full bg-sky-500 text-white font-bold text-[11px]">${ss['반차']}</span>
           `;
         }
 
@@ -1900,17 +2106,8 @@
         });
 
         // Music header & playlist & EQ modal
-        if ($('musicHeaderBadge')) $('musicHeaderBadge').textContent = tr('musicHeader');
-        if ($('musicNowTitle') && currentTrackIdx < 0) $('musicNowTitle').textContent = tr('musicEmptyTitle');
-        if ($('musicNowMeta') && currentTrackIdx < 0) $('musicNowMeta').textContent = tr('musicEmptyMeta');
-        if ($('playlistTitleText')) $('playlistTitleText').textContent = tr('playlistTitle');
-        if ($('playlistSubText')) $('playlistSubText').textContent = tr('playlistSub');
         
-        if (eqH3) eqH3.innerHTML = `<i data-lucide="sliders" class="w-4 h-4 text-indigo-600"></i> ${tre('eqTitle')}`;
-        const eqP = tre('eqPresets');
-        document.querySelectorAll('#eqPresetGroup .eq-preset-btn').forEach((b) => {
-          if (eqP[b.dataset.eq]) b.textContent = eqP[b.dataset.eq];
-        });
+
 
         // Settings Modal
         if ($('settingsModalTitle')) $('settingsModalTitle').textContent = tre('settingsTitle');
@@ -1959,9 +2156,7 @@
         try { localStorage.setItem(LANG_KEY, lang); } catch (e) {}
         applyI18n();
         renderAll();
-        saveMusicOrder();
         
-        renderPlaylist();
       }
 
       if ($('langCycleBtn')) {
@@ -1984,6 +2179,14 @@
           renderAll();
         });
       }
+      if ($('showSalaryChk')) {
+        $('showSalaryChk').addEventListener('change', (e) => {
+          state.showSalary = Boolean(e.target.checked);
+          saveState();
+          applyI18n();
+          renderAll();
+        });
+      }
 
       applyI18n();
       initTheme();
@@ -1991,7 +2194,6 @@
         navigator.serviceWorker.register('./sw.js').catch(() => {});
       }
       renderAll();
-      loadMusicFromDB();
       switchTab('calendar');
       setInterval(() => renderHeroToday(new Date()), 1000);
     })();
