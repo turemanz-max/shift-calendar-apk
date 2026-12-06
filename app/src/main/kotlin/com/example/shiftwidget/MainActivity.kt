@@ -2,9 +2,12 @@ package com.example.shiftwidget
 
 import android.Manifest
 import android.annotation.SuppressLint
+import android.app.NotificationManager
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.media.AudioAttributes
+import android.media.MediaPlayer
 import android.media.RingtoneManager
 import android.net.Uri
 import android.os.Build
@@ -16,10 +19,23 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
+import org.json.JSONArray
+import org.json.JSONObject
 
 class MainActivity : AppCompatActivity() {
 
     private lateinit var webView: WebView
+    private var previewPlayer: MediaPlayer? = null
+
+    private fun stopPreviewPlayer() {
+        try {
+            previewPlayer?.let {
+                if (it.isPlaying) it.stop()
+                it.release()
+            }
+        } catch (_: Exception) {}
+        previewPlayer = null
+    }
 
     private val ringtonePickerLauncher = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()
@@ -37,8 +53,8 @@ class MainActivity : AppCompatActivity() {
             } else ""
             getSharedPreferences("shift_prefs", Context.MODE_PRIVATE)
                 .edit().putString("alarm_sound_uri", uriStr).apply()
-            val safeUri = uriStr.replace("'", "\\'")
-            val safeTitle = title.replace("'", "\\'")
+            val safeUri = uriStr.replace("\\", "\\\\").replace("'", "\\'")
+            val safeTitle = title.replace("\\", "\\\\").replace("'", "\\'")
             webView.post {
                 webView.evaluateJavascript("if(window.onAndroidRingtonePicked)window.onAndroidRingtonePicked('$safeUri','$safeTitle');", null)
             }
@@ -53,11 +69,60 @@ class MainActivity : AppCompatActivity() {
         }
 
         @JavascriptInterface
+        fun getSystemAlarmTones(): String {
+            val arr = JSONArray()
+            try {
+                val rm = RingtoneManager(this@MainActivity)
+                rm.setType(RingtoneManager.TYPE_ALARM)
+                val cursor = rm.cursor
+                while (cursor.moveToNext()) {
+                    val title = cursor.getString(RingtoneManager.TITLE_COLUMN_INDEX) ?: continue
+                    val uri = rm.getRingtoneUri(cursor.position)?.toString() ?: continue
+                    arr.put(JSONObject().put("title", title).put("uri", uri))
+                    if (arr.length() >= 30) break
+                }
+            } catch (_: Exception) {}
+            return arr.toString()
+        }
+
+        @JavascriptInterface
+        fun previewAlarmSound(uriStr: String) {
+            runOnUiThread {
+                stopPreviewPlayer()
+                try {
+                    val soundUri = if (uriStr.isNotBlank()) {
+                        Uri.parse(uriStr)
+                    } else {
+                        RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM)
+                            ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION)
+                    }
+                    previewPlayer = MediaPlayer().apply {
+                        setAudioAttributes(
+                            AudioAttributes.Builder()
+                                .setUsage(AudioAttributes.USAGE_ALARM)
+                                .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
+                                .build()
+                        )
+                        setDataSource(this@MainActivity, soundUri)
+                        prepare()
+                        start()
+                    }
+                } catch (_: Exception) {}
+            }
+        }
+
+        @JavascriptInterface
+        fun stopPreviewAlarmSound() {
+            runOnUiThread { stopPreviewPlayer() }
+        }
+
+        @JavascriptInterface
         fun pickAlarmRingtone(currentUriStr: String) {
             runOnUiThread {
+                stopPreviewPlayer()
                 try {
                     val intent = Intent(RingtoneManager.ACTION_RINGTONE_PICKER).apply {
-                        putExtra(RingtoneManager.EXTRA_RINGTONE_TYPE, RingtoneManager.TYPE_ALARM)
+                        putExtra(RingtoneManager.EXTRA_RINGTONE_TYPE, RingtoneManager.TYPE_ALL)
                         putExtra(RingtoneManager.EXTRA_RINGTONE_SHOW_DEFAULT, true)
                         putExtra(RingtoneManager.EXTRA_RINGTONE_SHOW_SILENT, false)
                         if (currentUriStr.isNotBlank()) {
@@ -84,6 +149,9 @@ class MainActivity : AppCompatActivity() {
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
+        ShiftAlarmReceiver.stopAlarmSound()
+        (getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager)?.cancelAll()
 
         requestAppPermissions()
         ShiftAlarmScheduler.scheduleNextAlarms(this)
@@ -112,6 +180,17 @@ class MainActivity : AppCompatActivity() {
 
         setContentView(webView)
         ShiftWidgetProvider.updateAllWidgets(this)
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        ShiftAlarmReceiver.stopAlarmSound()
+        (getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager)?.cancelAll()
+    }
+
+    override fun onDestroy() {
+        stopPreviewPlayer()
+        super.onDestroy()
     }
 
     private fun requestAppPermissions() {

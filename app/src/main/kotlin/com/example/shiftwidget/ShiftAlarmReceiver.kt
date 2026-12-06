@@ -1,5 +1,6 @@
 package com.example.shiftwidget
 
+import android.app.AlarmManager
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
@@ -19,6 +20,8 @@ class ShiftAlarmReceiver : BroadcastReceiver() {
 
     companion object {
         const val ACTION_STOP_ALARM = "com.example.shiftwidget.ACTION_STOP_ALARM"
+        const val ACTION_SNOOZE_ALARM = "com.example.shiftwidget.ACTION_SNOOZE_ALARM"
+        const val ACTION_DISMISS_ALARM_UI = "com.example.shiftwidget.ACTION_DISMISS_ALARM_UI"
         private var alarmPlayer: MediaPlayer? = null
 
         fun stopAlarmSound() {
@@ -38,6 +41,42 @@ class ShiftAlarmReceiver : BroadcastReceiver() {
             val nid = intent.getIntExtra("notif_id", 2001)
             val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
             nm.cancel(nid)
+            context.sendBroadcast(Intent(ACTION_DISMISS_ALARM_UI).setPackage(context.packageName))
+            return
+        }
+
+        if (intent.action == ACTION_SNOOZE_ALARM) {
+            stopAlarmSound()
+            val nid = intent.getIntExtra("notif_id", 2001)
+            val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+            nm.cancel(nid)
+            context.sendBroadcast(Intent(ACTION_DISMISS_ALARM_UI).setPackage(context.packageName))
+
+            val alarmTitle = intent.getStringExtra("alarm_title") ?: "교대근무 알람"
+            val alarmBody = intent.getStringExtra("alarm_body") ?: "근무 일정을 확인하세요."
+            val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
+            val snoozeIntent = Intent(context, ShiftAlarmReceiver::class.java).apply {
+                putExtra("alarm_title", alarmTitle)
+                putExtra("alarm_body", alarmBody)
+                putExtra("notif_id", nid)
+            }
+            val snoozePi = PendingIntent.getBroadcast(
+                context, nid + 9000, snoozeIntent,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            )
+            val triggerAt = System.currentTimeMillis() + 5 * 60 * 1000L
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                val canExact = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                    alarmManager.canScheduleExactAlarms()
+                } else true
+                if (canExact) {
+                    alarmManager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAt, snoozePi)
+                } else {
+                    alarmManager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAt, snoozePi)
+                }
+            } else {
+                alarmManager.setExact(AlarmManager.RTC_WAKEUP, triggerAt, snoozePi)
+            }
             return
         }
 
@@ -68,7 +107,7 @@ class ShiftAlarmReceiver : BroadcastReceiver() {
             nm.createNotificationChannel(channel)
         }
 
-        // Play selected alarm music/ringtone via alarm stream (up to 30 seconds)
+        // Play selected alarm music/ringtone via alarm stream (up to 45 seconds)
         stopAlarmSound()
         try {
             alarmPlayer = MediaPlayer().apply {
@@ -83,14 +122,17 @@ class ShiftAlarmReceiver : BroadcastReceiver() {
                 prepare()
                 start()
             }
-            Handler(Looper.getMainLooper()).postDelayed({ stopAlarmSound() }, 30000L)
+            Handler(Looper.getMainLooper()).postDelayed({ stopAlarmSound() }, 45000L)
         } catch (_: Exception) {}
 
-        val launchIntent = Intent(context, MainActivity::class.java).apply {
+        val alarmUiIntent = Intent(context, AlarmActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+            putExtra("alarm_title", title)
+            putExtra("alarm_body", body)
+            putExtra("notif_id", notifId)
         }
-        val pi = PendingIntent.getActivity(
-            context, notifId, launchIntent,
+        val fullScreenPi = PendingIntent.getActivity(
+            context, notifId + 1000, alarmUiIntent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
@@ -103,16 +145,29 @@ class ShiftAlarmReceiver : BroadcastReceiver() {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
+        val snoozeActionIntent = Intent(context, ShiftAlarmReceiver::class.java).apply {
+            action = ACTION_SNOOZE_ALARM
+            putExtra("notif_id", notifId)
+            putExtra("alarm_title", title)
+            putExtra("alarm_body", body)
+        }
+        val snoozeActionPi = PendingIntent.getBroadcast(
+            context, notifId + 7000, snoozeActionIntent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+
         val notif = NotificationCompat.Builder(context, channelId)
             .setSmallIcon(R.drawable.ic_launcher_shift)
             .setContentTitle(title)
             .setContentText(body)
-            .setPriority(NotificationCompat.PRIORITY_HIGH)
+            .setPriority(NotificationCompat.PRIORITY_MAX)
             .setCategory(NotificationCompat.CATEGORY_ALARM)
             .setAutoCancel(true)
             .setDeleteIntent(stopPi)
+            .setFullScreenIntent(fullScreenPi, true)
             .addAction(android.R.drawable.ic_menu_close_clear_cancel, "알람 끄기", stopPi)
-            .setContentIntent(pi)
+            .addAction(android.R.drawable.ic_popup_reminder, "5분 다시 알림", snoozeActionPi)
+            .setContentIntent(fullScreenPi)
             .build()
 
         nm.notify(notifId, notif)
