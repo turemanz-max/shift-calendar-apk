@@ -82,7 +82,7 @@
       <!-- Tab 1: Monthly Shift Calendar (Top) -->
       <div id="tabCalendarSection" class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
         <div class="p-2.5 sm:p-3.5 border-b border-slate-100 space-y-1.5">
-          <div class="flex items-center justify-between gap-1">
+          <div class="flex items-center justify-between gap-1.5">
             <div class="flex items-center gap-0.5 min-w-0">
               <button id="prevMonthBtn" type="button" class="p-1 rounded-lg hover:bg-slate-100 text-slate-600 transition-colors shrink-0" aria-label="이전 달">
                 <i data-lucide="chevron-left" class="w-4 h-4 sm:w-5 sm:h-5"></i>
@@ -91,13 +91,15 @@
               <button id="nextMonthBtn" type="button" class="p-1 rounded-lg hover:bg-slate-100 text-slate-600 transition-colors shrink-0" aria-label="다음 달">
                 <i data-lucide="chevron-right" class="w-4 h-4 sm:w-5 sm:h-5"></i>
               </button>
-              <button id="goTodayBtn" type="button" class="ml-0.5 px-2 py-1 rounded-lg text-[11px] sm:text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100 shadow-sm transition-colors shrink-0 whitespace-nowrap">오늘</button>
-              <button id="toggleAllTeamsBtn" type="button" class="ml-0.5 px-2 py-1 rounded-lg text-[11px] sm:text-xs font-bold bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200 transition-colors shrink-0 whitespace-nowrap">전체조</button>
             </div>
-            <button id="calTodayMiniPill" type="button" class="shrink-0 bg-gradient-to-b from-blue-800 to-slate-950 text-white rounded-xl px-2 py-1 flex items-center gap-1.5 shadow-md border border-blue-500/35 hover:opacity-95 transition-opacity" title="오늘 날짜로 이동">
-              <span id="calTodayMiniDate" class="text-[11px] sm:text-xs font-extrabold text-blue-100 tabular-nums leading-none">12/02</span>
-              <span id="calTodayMiniBadge" class="w-7 h-7 rounded-full flex items-center justify-center text-xs font-extrabold bg-zinc-900 text-white border border-white/25 shadow-sm leading-none">야</span>
-            </button>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button id="toggleAllTeamsBtn" type="button" class="h-[38px] bg-gradient-to-b from-slate-700 to-slate-900 text-white rounded-xl px-2.5 flex items-center gap-1.5 shadow-md border border-slate-500/40 text-xs font-extrabold whitespace-nowrap hover:opacity-95 transition-all">전체조</button>
+              <button id="calTodayMiniPill" type="button" class="h-[38px] shrink-0 bg-gradient-to-b from-blue-800 to-slate-950 text-white rounded-xl px-2.5 flex items-center gap-1.5 shadow-md border border-blue-500/35 hover:opacity-95 transition-opacity" title="오늘 날짜로 이동">
+                <span id="calTodayLabel" class="text-[11px] font-bold text-blue-200 leading-none">오늘</span>
+                <span id="calTodayMiniDate" class="text-[11px] sm:text-xs font-extrabold text-white tabular-nums leading-none">12/06</span>
+                <span id="calTodayMiniBadge" class="w-7 h-7 rounded-full flex items-center justify-center text-xs font-extrabold bg-zinc-900 text-white border border-white/25 shadow-sm leading-none">주</span>
+              </button>
+            </div>
           </div>
 
           <!-- Legend -->
@@ -1226,6 +1228,7 @@
       let editingTeamIdx = state.myTeam;
 
       const $ = (id) => document.getElementById(id);
+      function hasAndroidBridge() { return typeof window !== 'undefined' && typeof window.ShiftAndroid !== 'undefined'; }
 
       function loadState() {
         try {
@@ -1453,10 +1456,14 @@
       function updateAllTeamsBtnUI() {
         const b = $('toggleAllTeamsBtn');
         if (!b) return;
-        b.textContent = currentLang === 'en' ? (isAllTeamsView ? 'My Team' : 'All Teams') : currentLang === 'ja' ? (isAllTeamsView ? '自班' : '全班') : currentLang === 'zh' ? (isAllTeamsView ? '本班' : '全班') : (isAllTeamsView ? '내 조' : '전체조');
+        const lbl = currentLang === 'en' ? (isAllTeamsView ? 'My Team' : 'All') : currentLang === 'ja' ? (isAllTeamsView ? '自班' : '全班') : currentLang === 'zh' ? (isAllTeamsView ? '本班' : '全班') : (isAllTeamsView ? '내 조' : '전체조');
+        const iconSvg = isAllTeamsView
+          ? '<span class="w-5 h-5 rounded-full bg-white/20 flex items-center justify-center text-[10px]">👤</span>'
+          : '<span class="w-5 h-5 rounded-full bg-white/15 flex items-center justify-center text-[10px]">👥</span>';
+        b.innerHTML = `${iconSvg}<span>${lbl}</span>`;
         b.className = isAllTeamsView
-          ? 'ml-0.5 px-2 py-1 rounded-lg text-[11px] sm:text-xs font-bold bg-indigo-600 text-white border border-indigo-600 shadow-sm transition-colors shrink-0 whitespace-nowrap'
-          : 'ml-0.5 px-2 py-1 rounded-lg text-[11px] sm:text-xs font-bold bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200 transition-colors shrink-0 whitespace-nowrap';
+          ? 'h-[38px] bg-gradient-to-b from-indigo-600 to-blue-800 text-white rounded-xl px-2.5 flex items-center gap-1 shadow-md border border-indigo-400/60 ring-2 ring-indigo-300 text-xs font-extrabold whitespace-nowrap hover:opacity-95 transition-all'
+          : 'h-[38px] bg-gradient-to-b from-slate-700 to-slate-900 text-white rounded-xl px-2.5 flex items-center gap-1 shadow-md border border-slate-500/40 text-xs font-extrabold whitespace-nowrap hover:opacity-95 transition-all';
       }
       if ($('toggleAllTeamsBtn')) {
         $('toggleAllTeamsBtn').addEventListener('click', () => {
@@ -1528,9 +1535,9 @@
           const dObj = new Date(viewYear, viewMonth - 1, dNum);
           const shift = getShiftForTeamOnDate(state.myTeam, dObj);
           cells.push(`
-            <div class="${activeTab === 'detail' ? 'min-h-[54px] sm:min-h-[64px]' : (isAllTeamsView ? 'min-h-[82px] sm:min-h-[96px]' : 'min-h-[74px] sm:min-h-[88px]')} p-1 bg-white border-r border-b border-slate-200 flex flex-col items-center justify-start gap-1 opacity-35 select-none">
-              <div class="w-full text-[13px] sm:text-sm font-semibold text-slate-500 px-0.5">${dNum}</div>
-              <div class="flex justify-center">${renderShiftBadge(shift)}</div>
+            <div class="${activeTab === 'detail' ? 'min-h-[54px] sm:min-h-[64px]' : (isAllTeamsView ? 'min-h-[82px] sm:min-h-[96px]' : 'min-h-[74px] sm:min-h-[88px]')} p-1 bg-white border-r border-b border-slate-200 flex flex-col items-center justify-start gap-1 select-none">
+              <div class="w-full text-[13px] sm:text-sm font-semibold text-slate-500 px-0.5 opacity-35">${dNum}</div>
+              <div class="flex justify-center opacity-35">${renderShiftBadge(shift)}</div>
             </div>
           `);
         }
@@ -1602,12 +1609,12 @@
             const holidayName = getHolidayName(dStr);
             const shift = getShiftForTeamOnDate(state.myTeam, dObj);
             cells.push(`
-              <div class="${activeTab === 'detail' ? 'min-h-[54px] sm:min-h-[64px]' : (isAllTeamsView ? 'min-h-[82px] sm:min-h-[96px]' : 'min-h-[74px] sm:min-h-[88px]')} bg-white border-r border-b border-slate-200 flex flex-col justify-between opacity-30 select-none">
-                <div class="${holidayName ? 'holiday-header-bar bg-rose-100 px-1 py-0.5' : 'px-1.5 pt-1'} flex items-center justify-between">
+              <div class="${activeTab === 'detail' ? 'min-h-[54px] sm:min-h-[64px]' : (isAllTeamsView ? 'min-h-[82px] sm:min-h-[96px]' : 'min-h-[74px] sm:min-h-[88px]')} bg-white border-r border-b border-slate-200 flex flex-col justify-between select-none">
+                <div class="${holidayName ? 'holiday-header-bar bg-rose-100 px-1 py-0.5' : 'px-1.5 pt-1'} flex items-center justify-between opacity-35">
                   <span class="text-[13px] sm:text-sm font-semibold ${holidayName ? 'text-rose-600' : 'text-slate-500'}">${i}</span>
                   ${holidayName ? `<span class="holiday-header-text text-[9px] font-bold text-rose-600 truncate">${holidayName}</span>` : ''}
                 </div>
-                <div class="flex justify-center pb-1.5">${renderShiftBadge(shift)}</div>
+                <div class="flex justify-center pb-1.5 opacity-35">${renderShiftBadge(shift)}</div>
               </div>
             `);
           }
@@ -1761,16 +1768,15 @@
       });
 
       if ($('calTodayMiniPill')) {
-        $('calTodayMiniPill').addEventListener('click', () => $('goTodayBtn').click());
+        $('calTodayMiniPill').addEventListener('click', () => {
+          const today = new Date();
+          viewYear = today.getFullYear();
+          viewMonth = today.getMonth();
+          selectedDateStr = formatDateISO(today);
+          renderCalendar();
+          renderSelectedDatePanel();
+        });
       }
-      $('goTodayBtn').addEventListener('click', () => {
-        const today = new Date();
-        viewYear = today.getFullYear();
-        viewMonth = today.getMonth();
-        selectedDateStr = formatDateISO(today);
-        renderCalendar();
-        renderSelectedDatePanel();
-      });
 
       $('quickOverrideGroup').addEventListener('click', (e) => {
         const btn = e.target.closest('.override-btn');
@@ -2445,7 +2451,7 @@
         document.documentElement.lang = currentLang;
         if ($('langCycleLabel')) $('langCycleLabel').textContent = tr('langBadge');
         if ($('settingsBtnText')) $('settingsBtnText').textContent = tr('settings');
-        if ($('goTodayBtn')) $('goTodayBtn').textContent = tr('todayBtn');
+        if ($('calTodayLabel')) $('calTodayLabel').textContent = tr('todayBtn');
 
         const dowContainer = $('calendarGrid') && $('calendarGrid').previousElementSibling;
         if (dowContainer && dowContainer.children.length === 7) {
