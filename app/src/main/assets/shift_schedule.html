@@ -175,10 +175,14 @@
               <input id="dayMemoInput" type="text" placeholder="이 날의 메모 (예: 반차, B조 대근, 병원)" class="flex-1 text-xs rounded-lg border border-slate-200 px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
               <button id="saveDayDetailBtn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-white hover:bg-slate-900 transition-colors shrink-0">메모 저장</button>
             </div>
-            <div class="flex items-center justify-between gap-2">
-              <span id="quickOverrideTitle" class="text-[11px] font-semibold text-slate-600">빠른 근무 변경 (<span id="editingTeamBadge" class="text-indigo-600 font-bold">B조</span> 개별 적용)</span>
+            <div class="flex items-center justify-between gap-1.5 mt-2.5 pt-2.5 border-t border-slate-100 mb-2.5">
+              <span id="quickOverrideTitle" class="text-[11px] font-semibold text-slate-600 truncate">빠른 근무 변경 (<span id="editingTeamBadge" class="text-indigo-600 font-bold">B조</span> 개별 적용)</span>
+              <div class="flex items-center gap-3 shrink-0">
+                <button id="saveOverrideBtn" type="button" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-indigo-600 text-white hover:bg-indigo-700 transition-colors whitespace-nowrap">저장</button>
+                <button id="resetOverrideBtn" type="button" class="px-2 py-1 rounded-lg text-[11px] font-bold bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200 transition-colors whitespace-nowrap">변경 초기화</button>
+              </div>
             </div>
-            <div id="quickOverrideGroup" class="flex flex-nowrap items-center gap-1 overflow-x-auto pb-0.5">
+            <div id="quickOverrideGroup" class="flex items-center gap-[3px] sm:gap-1.5 w-full">
               <button type="button" data-override="" class="override-btn shrink-0 whitespace-nowrap px-2 py-1 rounded-lg text-[11px] font-semibold border transition-colors">기본</button>
               <button type="button" data-override="주" class="override-btn shrink-0 whitespace-nowrap px-2 py-1 rounded-lg text-[11px] font-semibold border transition-colors">주간</button>
               <button id="overrideAfternoonBtn" type="button" data-override="오" class="override-btn hidden shrink-0 whitespace-nowrap px-2 py-1 rounded-lg text-[11px] font-semibold border transition-colors">오후</button>
@@ -1681,16 +1685,8 @@
         }).join('');
 
         $('editingTeamBadge').textContent = getTeamLabel(editingTeamIdx);
-        const currentOverride = getTeamOverride(editingTeamIdx, selectedDateStr);
-        document.querySelectorAll('.override-btn').forEach((btn) => {
-          const val = btn.dataset.override;
-          const hideClass = (val === '오' && state.shiftMode !== '3x3') ? ' hidden' : '';
-          if (val === currentOverride) {
-            btn.className = 'override-btn px-2.5 py-1.5 rounded-lg text-xs font-bold border border-indigo-600 bg-indigo-600 text-white shadow-sm transition-colors' + hideClass;
-          } else {
-            btn.className = 'override-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 transition-colors' + hideClass;
-          }
-        });
+        pendingOverrideVal = getTeamOverride(editingTeamIdx, selectedDateStr);
+        updateOverrideBtnStyles();
         $('dayMemoInput').value = getTeamMemo(editingTeamIdx, selectedDateStr);
       }
 
@@ -1778,16 +1774,83 @@
         });
       }
 
+      let pendingOverrideVal = '';
+      function updateOverrideBtnStyles() {
+        const savedVal = getTeamOverride(editingTeamIdx, selectedDateStr);
+        document.querySelectorAll('.override-btn').forEach((btn) => {
+          const val = btn.dataset.override;
+          const hideClass = (val === '오' && state.shiftMode !== '3x3') ? ' hidden' : '';
+          if (val === pendingOverrideVal) {
+            btn.className = 'override-btn flex-1 min-w-0 whitespace-nowrap px-0.5 sm:px-2 py-1.5 rounded-lg text-[10px] sm:text-xs text-center font-bold border border-indigo-600 bg-indigo-600 text-white shadow-sm transition-colors' + hideClass;
+          } else {
+            btn.className = 'override-btn flex-1 min-w-0 whitespace-nowrap px-0.5 sm:px-2 py-1.5 rounded-lg text-[10px] sm:text-xs text-center font-semibold border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 transition-colors' + hideClass;
+          }
+        });
+        if ($('saveOverrideBtn')) {
+          const isDirty = pendingOverrideVal !== savedVal;
+          $('saveOverrideBtn').className = isDirty
+            ? 'px-2.5 py-1 rounded-lg text-[11px] font-bold bg-emerald-600 text-white hover:bg-emerald-700 ring-2 ring-emerald-300 transition-colors whitespace-nowrap'
+            : 'px-2.5 py-1 rounded-lg text-[11px] font-bold bg-indigo-600 text-white hover:bg-indigo-700 transition-colors whitespace-nowrap';
+        }
+      }
+
       $('quickOverrideGroup').addEventListener('click', (e) => {
         const btn = e.target.closest('.override-btn');
         if (!btn) return;
-        const val = btn.dataset.override;
-        setTeamOverride(editingTeamIdx, selectedDateStr, val);
-        saveState();
-        renderAll();
-        const labelMap = { '': '기본 패턴', '주': '주간', '오': '오후', '야': '야간', '휴': '휴무', '휴가': '휴가', '연차': '연차', '반차': '반차', '특주': '주특', '특야': '야특' };
-        showToast(`${selectedDateStr} ${getTeamLabel(editingTeamIdx)} 근무가 '${labelMap[val]}'(으)로 변경되었습니다.`);
+        pendingOverrideVal = btn.dataset.override;
+        updateOverrideBtnStyles();
       });
+
+      if ($('saveOverrideBtn')) {
+        $('saveOverrideBtn').addEventListener('click', () => {
+          setTeamOverride(editingTeamIdx, selectedDateStr, pendingOverrideVal);
+          saveState();
+          renderAll();
+          const ovMap = tre('overrides');
+          const lbl = ovMap[pendingOverrideVal] || pendingOverrideVal || tr('save');
+          showToast(currentLang === 'en' ? `Saved (${lbl})` : currentLang === 'ja' ? `保存しました (${lbl})` : currentLang === 'zh' ? `已保存 (${lbl})` : `${selectedDateStr} ${getTeamLabel(editingTeamIdx)} '${lbl}' 저장되었습니다.`);
+        });
+      }
+
+      let resetOverrideArmed = false;
+      let resetOverrideTimer = null;
+      function disarmResetOverrideBtn() {
+        resetOverrideArmed = false;
+        if (resetOverrideTimer) { clearTimeout(resetOverrideTimer); resetOverrideTimer = null; }
+        if ($('resetOverrideBtn')) {
+          $('resetOverrideBtn').textContent = currentLang === 'en' ? 'Reset All' : currentLang === 'ja' ? '変更初期化' : currentLang === 'zh' ? '全部重置' : '변경 초기화';
+          $('resetOverrideBtn').className = 'px-2 py-1 rounded-lg text-[11px] font-bold bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200 transition-colors whitespace-nowrap';
+        }
+      }
+      if ($('resetOverrideBtn')) {
+        $('resetOverrideBtn').addEventListener('click', () => {
+          const teamMap = (state.teamOverrides && state.teamOverrides[editingTeamIdx]) || {};
+          const keys = new Set(Object.keys(teamMap));
+          if (editingTeamIdx === state.myTeam && state.overrides) {
+            Object.keys(state.overrides).forEach((k) => keys.add(k));
+          }
+          const cnt = keys.size;
+          if (cnt === 0) {
+            showToast(currentLang === 'en' ? 'No modified shifts to reset.' : currentLang === 'ja' ? '初期化する変更勤務がありません。' : currentLang === 'zh' ? '没有可重置的调班记录。' : `${getTeamLabel(editingTeamIdx)}에 초기화할 변경 근무가 없습니다.`);
+            return;
+          }
+          if (!resetOverrideArmed) {
+            resetOverrideArmed = true;
+            $('resetOverrideBtn').textContent = currentLang === 'en' ? `Confirm (${cnt})` : currentLang === 'ja' ? `初期化確認 (${cnt})` : currentLang === 'zh' ? `确认重置 (${cnt})` : `초기화 확인 (${cnt})`;
+            $('resetOverrideBtn').className = 'px-2 py-1 rounded-lg text-[11px] font-bold bg-rose-600 text-white border border-rose-600 ring-2 ring-rose-300 transition-colors whitespace-nowrap';
+            showToast(currentLang === 'en' ? `Tap again to reset all ${cnt} modified shifts.` : currentLang === 'ja' ? `もう一度押すと変更勤務${cnt}件を初期化します。` : currentLang === 'zh' ? `再按一次将重置全部 ${cnt} 条调班记录。` : `한 번 더 누르면 ${getTeamLabel(editingTeamIdx)} 변경 근무 ${cnt}건이 원래 근무로 초기화됩니다.`);
+            resetOverrideTimer = setTimeout(disarmResetOverrideBtn, 3500);
+            return;
+          }
+          disarmResetOverrideBtn();
+          if (state.teamOverrides) state.teamOverrides[editingTeamIdx] = {};
+          if (editingTeamIdx === state.myTeam) state.overrides = {};
+          pendingOverrideVal = '';
+          saveState();
+          renderAll();
+          showToast(currentLang === 'en' ? `Reset ${cnt} modified shifts.` : currentLang === 'ja' ? `変更勤務${cnt}件を元のシフトに戻しました。` : currentLang === 'zh' ? `已将 ${cnt} 条调班恢复为默认班次。` : `${getTeamLabel(editingTeamIdx)} 변경 근무 ${cnt}건이 원래 근무로 초기화되었습니다.`);
+        });
+      }
 
       if ($('saveMonthlyMemoBtn')) $('saveMonthlyMemoBtn').addEventListener('click', () => {
         const ymKey = `${viewYear}-${String(viewMonth + 1).padStart(2, '0')}`;
@@ -2522,6 +2585,8 @@
         if ($('selDetailBadgeTitle')) $('selDetailBadgeTitle').textContent = tr('selDetailTitle');
         if ($('selDetailHintText')) $('selDetailHintText').textContent = tr('selDetailHint');
         if ($('quickOverrideTitle')) $('quickOverrideTitle').innerHTML = `${tr('quickChange')} (<span id="editingTeamBadge" class="text-indigo-600 font-bold">${getTeamLabel(editingTeamIdx)}</span> ${tr('quickChangeApply')})`;
+        if ($('resetOverrideBtn') && !resetOverrideArmed) $('resetOverrideBtn').textContent = currentLang === 'en' ? 'Reset All' : currentLang === 'ja' ? '変更初期化' : currentLang === 'zh' ? '全部重置' : '변경 초기화';
+        if ($('saveOverrideBtn')) $('saveOverrideBtn').textContent = tr('save');
         const ovMap = tre('overrides');
         document.querySelectorAll('#quickOverrideGroup .override-btn').forEach((b) => {
           const val = b.dataset.override || '';
