@@ -12,5 +12,5 @@ dependencyResolutionManagement {
         mavenCentral()
     }
 }
-rootProject.name = "ShiftScheduleApp"
+rootProject.name = "MyPhoneMusicPlayer"
 include(":app")
