@@ -13,6 +13,8 @@ import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.webkit.JavascriptInterface
+import android.webkit.ValueCallback
+import android.webkit.WebChromeClient
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.activity.result.contract.ActivityResultContracts
@@ -21,11 +23,28 @@ import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import org.json.JSONArray
 import org.json.JSONObject
+import android.util.Base64
+import java.io.ByteArrayInputStream
+import java.util.zip.ZipInputStream
 
 class MainActivity : AppCompatActivity() {
 
     private lateinit var webView: WebView
     private var previewPlayer: MediaPlayer? = null
+    private var filePathCallback: ValueCallback<Array<Uri>>? = null
+
+    private val fileChooserLauncher = registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        val cb = filePathCallback
+        filePathCallback = null
+        if (cb == null) return@registerForActivityResult
+        val uris = mutableListOf<Uri>()
+        if (result.resultCode == RESULT_OK && result.data != null) {
+            result.data?.data?.let { uris.add(it) }
+        }
+        cb.onReceiveValue(if (uris.isNotEmpty()) uris.toTypedArray() else null)
+    }
 
     private fun stopPreviewPlayer() {
         try {
@@ -112,6 +131,38 @@ class MainActivity : AppCompatActivity() {
         }
 
         @JavascriptInterface
+        fun extractXlsxXmlJson(b64: String): String {
+            return try {
+                val bytes = Base64.decode(b64, Base64.DEFAULT)
+                val out = JSONObject()
+                ZipInputStream(ByteArrayInputStream(bytes)).use { zis ->
+                    var entry = zis.nextEntry
+                    while (entry != null) {
+                        val name = entry.name
+                        if (!entry.isDirectory && (name == "xl/sharedStrings.xml" || name.matches(Regex("xl/worksheets/sheet\\d+\\.xml")))) {
+                            val txt = zis.bufferedReader(Charsets.UTF_8).readText()
+                            out.put(name, txt)
+                        }
+                        zis.closeEntry()
+                        entry = zis.nextEntry
+                    }
+                }
+                out.toString()
+            } catch (_: Exception) {
+                "{}"
+            }
+        }
+
+        @JavascriptInterface
+        fun openExternalUrl(url: String) {
+            runOnUiThread {
+                try {
+                    startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+                } catch (_: Exception) {}
+            }
+        }
+
+        @JavascriptInterface
         fun stopPreviewAlarmSound() {
             runOnUiThread { stopPreviewPlayer() }
         }
@@ -161,6 +212,45 @@ class MainActivity : AppCompatActivity() {
             settings.domStorageEnabled = true
             settings.allowFileAccess = true
             addJavascriptInterface(ShiftAndroidBridge(), "ShiftAndroid")
+            webChromeClient = object : WebChromeClient() {
+                override fun onShowFileChooser(
+                    webView: WebView?,
+                    filePathCallback: ValueCallback<Array<Uri>>?,
+                    fileChooserParams: FileChooserParams?
+                ): Boolean {
+                    this@MainActivity.filePathCallback?.onReceiveValue(null)
+                    this@MainActivity.filePathCallback = filePathCallback
+                    return try {
+                        val accept = fileChooserParams?.acceptTypes?.joinToString(",")?.lowercase() ?: ""
+                        val isExcel = accept.contains(".xlsx") || accept.contains(".xls") || accept.contains(".csv") || accept.contains("spreadsheet")
+                        val intent = Intent(Intent.ACTION_GET_CONTENT).apply {
+                            addCategory(Intent.CATEGORY_OPENABLE)
+                            if (isExcel) {
+                                type = "*/*"
+                                putExtra(
+                                    Intent.EXTRA_MIME_TYPES,
+                                    arrayOf(
+                                        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                                        "application/vnd.ms-excel",
+                                        "text/csv",
+                                        "text/comma-separated-values",
+                                        "application/csv",
+                                        "application/excel"
+                                    )
+                                )
+                            } else {
+                                type = "image/*"
+                            }
+                        }
+                        val title = if (isExcel) "근무표 엑셀 파일 선택" else "근무표 사진 선택"
+                        fileChooserLauncher.launch(Intent.createChooser(intent, title))
+                        true
+                    } catch (_: Exception) {
+                        this@MainActivity.filePathCallback = null
+                        false
+                    }
+                }
+            }
             webViewClient = object : WebViewClient() {
                 override fun onPageFinished(view: WebView?, url: String?) {
                     super.onPageFinished(view, url)
