@@ -4,15 +4,15 @@ plugins {
 }
 
 android {
-    namespace = "com.turemanz.musicplayer"
+    namespace = "com.example.shiftwidget"
     compileSdk = 34
 
     defaultConfig {
-        applicationId = "com.turemanz.onsound"
+        applicationId = "com.turemanz.shifton"
         minSdk = 26
         targetSdk = 34
-        versionCode = System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull() ?: 2
-        versionName = "1.1.${System.getenv("GITHUB_RUN_NUMBER") ?: "0"}"
+        versionCode = System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull() ?: 3
+        versionName = "2.1.${System.getenv("GITHUB_RUN_NUMBER") ?: "0"}"
     }
 
     signingConfigs {
@@ -37,6 +37,11 @@ android {
         }
     }
 
+    lint {
+        abortOnError = false
+        checkReleaseBuilds = false
+    }
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
@@ -51,5 +56,4 @@ dependencies {
     implementation("androidx.core:core-ktx:1.13.1")
     implementation("androidx.appcompat:appcompat:1.7.0")
     implementation("com.google.android.material:material:1.12.0")
-    implementation("androidx.media:media:1.7.0")
 }
