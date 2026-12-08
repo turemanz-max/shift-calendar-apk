@@ -463,6 +463,10 @@
           <button id="patExcelImportBtn" type="button" class="py-1.5 px-2.5 rounded-xl text-xs font-extrabold bg-emerald-600 text-white hover:bg-emerald-700 whitespace-nowrap shadow-sm">📊 엑셀 변동 반영</button>
           <button id="patPhotoImportBtn" type="button" class="py-1.5 px-2.5 rounded-xl text-xs font-extrabold bg-indigo-600 text-white hover:bg-indigo-700 whitespace-nowrap shadow-sm">📷 사진 변동 반영</button>
         </div>
+        <button id="patApiKeyEditBtn" type="button" class="w-full py-1.5 px-2.5 rounded-xl text-[11px] font-bold bg-white border border-amber-300 text-amber-800 hover:bg-amber-50 flex items-center justify-between">
+          <span id="patApiKeyEditTxt">🔑 Gemini API 키 등록 · 변경</span>
+          <span id="patApiKeyBadge" class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">미등록</span>
+        </button>
         <input id="patExcelFile" type="file" accept=".xlsx,.csv,.txt" class="hidden" />
         <input id="patPhotoFile" type="file" accept="image/*" class="hidden" />
       </div>
@@ -653,7 +657,8 @@
       <button type="button" id="apiGuideGetKeyBtn" class="w-full py-2 px-3 rounded-xl text-xs font-extrabold bg-indigo-50 border border-indigo-200 text-indigo-700 hover:bg-indigo-100 text-center">🔑 1분 만에 무료 Gemini API 키 발급받기 →</button>
       <div class="flex gap-1.5">
         <input id="apiGuideKeyInput" type="password" placeholder="Gemini API 키 (AIza...)" class="flex-1 rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs" />
-        <button type="button" id="apiGuideSaveBtn" class="px-3.5 py-2 rounded-xl text-xs font-extrabold bg-amber-600 text-white hover:bg-amber-700 shrink-0">저장</button>
+        <button type="button" id="apiGuideSaveBtn" class="px-3 py-2 rounded-xl text-xs font-extrabold bg-amber-600 text-white hover:bg-amber-700 shrink-0">저장</button>
+        <button type="button" id="apiGuideClearBtn" class="px-2.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 shrink-0">삭제</button>
       </div>
     </div>
   </div>
@@ -2646,6 +2651,7 @@
         $('afternoonShiftEndInput').value = state.afternoonEnd || '22:00';
         $('nightShiftStartInput').value = state.nightStart;
         $('nightShiftEndInput').value = state.nightEnd;
+        if (typeof syncIrrApiBadge === 'function') syncIrrApiBadge();
         const ovPhMap = tre('overrides');
         document.querySelectorAll('input[data-custom-shift-label]').forEach((inp) => {
           const k = inp.getAttribute('data-custom-shift-label');
@@ -3453,6 +3459,17 @@
             ? 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200'
             : 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-white border border-amber-200 text-amber-800';
         }
+        const hasKeyPat = !!(irregularCfg.apiKey && irregularCfg.apiKey.trim());
+        if ($('patApiKeyBadge')) {
+          $('patApiKeyBadge').textContent = hasKeyPat ? irrTr('apiReg') : irrTr('apiUnreg');
+          $('patApiKeyBadge').className = hasKeyPat
+            ? 'text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800'
+            : 'text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800';
+        }
+        if ($('patApiKeyEditTxt')) {
+          const lbls = { ko: '🔑 Gemini API 키 등록 · 변경', en: '🔑 Set / Change Gemini API Key', ja: '🔑 Gemini API キー登録・変更', zh: '🔑 设置 / 更换 Gemini API 密钥' };
+          $('patApiKeyEditTxt').textContent = lbls[currentLang] || lbls.ko;
+        }
         if ($('irrApiKeyIn') && irregularCfg.apiKey) $('irrApiKeyIn').value = irregularCfg.apiKey;
         if ($('irrNameInput') && irregularCfg.name) $('irrNameInput').value = irregularCfg.name;
       }
@@ -4011,7 +4028,7 @@
             const b64 = irrPhotoDataUrl.split(',')[1] || '';
             const allowedNames = (irregularCfg.rules || []).map(r => r.name).join(', ');
             const targetName = irregularCfg.name || '내 근무';
-            const prompt = `이 근무표 사진에서 "${targetName}" 이름의 가로 행(줄)을 찾아 1일부터 31일까지 각 날짜의 근무 기호를 추출해 주세요. 가능한 값: [${allowedNames}]. '/'는 '휴', '연'은 '연차'로 맞추고, 목록에 없는 기호(예: A, B, 교육 등)가 적혀 있으면 임의로 바꾸지 말고 적힌 글자 그대로 추출하세요. 반드시 31개 길이의 JSON 배열만 출력하세요. 예: ["D","D","휴",...]`;
+            const prompt = `이 근무표 사진에서 "${targetName}" 이름의 가로 행(줄)을 찾아 1일부터 31일까지 각 날짜의 근무 기호를 추출해 주세요. 가능한 값: [${allowedNames}]. '/'는 '휴', '연'은 '연차'로 맞추고, 목록에 없는 기호(예: A, B, 교육 등)가 적혀 있으면 임의로 바꾸지 말고 적힌 글자 그대로 추출하세요. 만약 사진에 "${targetName}" 이름이 정확히 존재하지 않으면 다른 사람 행을 절대 읽지 말고 ["NOT_FOUND"]만 출력하세요. 존재하면 반드시 31개 길이의 JSON 배열만 출력하세요. 예: ["D","D","휴",...]`;
             const res = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=' + encodeURIComponent(apiKey), {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
@@ -4030,6 +4047,7 @@
             if (!arrMatch) throw new Error('응답에서 근무 목록을 찾지 못했습니다.');
             const arr = JSON.parse(arrMatch[0]);
             if (!Array.isArray(arr) || !arr.length) throw new Error('인식 결과가 비어 있습니다.');
+            if (String(arr[0] || '').toUpperCase() === 'NOT_FOUND') throw new Error(`사진에서 "${targetName}" 이름을 찾지 못했습니다. 표에 적힌 이름과 정확히 일치해야 합니다.`);
             for (let i = 0; i < 31; i++) {
               irrDaysData[i] = String(arr[i] || '').trim();
             }
@@ -4270,11 +4288,41 @@
         });
       }
 
+      function openApiGuideModal() {
+        const gm = $('apiKeyGuideModal');
+        const gTexts = {
+          ko: { title: '✨ 무료 Gemini API 키 등록 · 변경', desc: '사진 속 근무표를 AI로 자동 인식하려면 무료 <strong>Gemini API 키</strong>를 등록해 주세요. 언제든 새 키로 교체하거나 삭제할 수 있습니다.', getKey: '🔑 1분 만에 무료 Gemini API 키 발급받기 →', ph: 'Gemini API 키 (AIza...)', save: '저장', clear: '삭제' },
+          en: { title: '✨ Set / Change Gemini API Key', desc: 'Enter your free <strong>Gemini API key</strong> to scan shift photos with AI. You can replace or clear it anytime.', getKey: '🔑 Get a Free Gemini API Key in 1 Min →', ph: 'Gemini API Key (AIza...)', save: 'Save', clear: 'Clear' },
+          ja: { title: '✨ Gemini API キー登録・変更', desc: '写真をAIで認識するには無料の<strong>Gemini APIキー</strong>を登録してください。いつでも変更・削除できます。', getKey: '🔑 1分で無料 Gemini API キーを取得 →', ph: 'Gemini API キー (AIza...)', save: '保存', clear: '削除' },
+          zh: { title: '✨ 设置 / 更换 Gemini API 密钥', desc: '输入免费的 <strong>Gemini API 密钥</strong> 即可用 AI 识别排班照片，随时可更换或清除。', getKey: '🔑 1分钟免费获取 Gemini API 密钥 →', ph: 'Gemini API 密钥 (AIza...)', save: '保存', clear: '清除' }
+        };
+        const gt = gTexts[currentLang] || gTexts.ko;
+        if ($('apiGuideTitleTxt')) $('apiGuideTitleTxt').textContent = gt.title;
+        if ($('apiGuideDescTxt')) $('apiGuideDescTxt').innerHTML = gt.desc;
+        if ($('apiGuideGetKeyBtn')) $('apiGuideGetKeyBtn').textContent = gt.getKey;
+        if ($('apiGuideKeyInput')) { $('apiGuideKeyInput').placeholder = gt.ph; $('apiGuideKeyInput').value = (irregularCfg.apiKey || '').trim(); }
+        if ($('apiGuideSaveBtn')) $('apiGuideSaveBtn').textContent = gt.save;
+        if ($('apiGuideClearBtn')) $('apiGuideClearBtn').textContent = gt.clear;
+        if (gm) { gm.classList.remove('hidden'); gm.classList.add('flex'); }
+      }
+      if ($('patApiKeyEditBtn')) {
+        $('patApiKeyEditBtn').addEventListener('click', openApiGuideModal);
+      }
       if ($('apiKeyGuideModal')) {
         const closeApiGuide = () => {
           $('apiKeyGuideModal').classList.add('hidden');
           $('apiKeyGuideModal').classList.remove('flex');
         };
+        if ($('apiGuideClearBtn')) {
+          $('apiGuideClearBtn').addEventListener('click', () => {
+            irregularCfg.apiKey = '';
+            saveIrregularCfg();
+            if ($('apiGuideKeyInput')) $('apiGuideKeyInput').value = '';
+            if ($('irrApiKeyIn')) $('irrApiKeyIn').value = '';
+            if (typeof syncIrrApiBadge === 'function') syncIrrApiBadge();
+            showToast(currentLang === 'en' ? 'API key cleared.' : currentLang === 'ja' ? 'APIキーを削除しました。' : currentLang === 'zh' ? 'API 密钥已清除。' : 'API 키가 삭제되었습니다.');
+          });
+        }
         if ($('closeApiGuideModalBtn')) $('closeApiGuideModalBtn').addEventListener('click', closeApiGuide);
         $('apiKeyGuideModal').addEventListener('click', (e) => { if (e.target === $('apiKeyGuideModal')) closeApiGuide(); });
         if ($('apiGuideGetKeyBtn')) {
@@ -4307,23 +4355,10 @@
         $('patPhotoImportBtn').addEventListener('click', () => {
           const apiKey = (irregularCfg.apiKey || '').trim();
           if (!apiKey) {
-            const gm = $('apiKeyGuideModal');
-            const gTexts = {
-              ko: { title: '✨ 무료 Gemini API 키 등록 안내', desc: '사진 속 근무표를 AI로 자동 인식하려면 무료 <strong>Gemini API 키</strong>를 한 번만 등록해 주세요. (등록 후 바로 사진 불러오기가 가능합니다)', getKey: '🔑 1분 만에 무료 Gemini API 키 발급받기 →', ph: 'Gemini API 키 (AIza...)', save: '저장' },
-              en: { title: '✨ Free Gemini API Key Required', desc: 'To scan your shift photo with AI, please enter your free <strong>Gemini API key</strong> once. You can import photos immediately after saving.', getKey: '🔑 Get a Free Gemini API Key in 1 Min →', ph: 'Gemini API Key (AIza...)', save: 'Save' },
-              ja: { title: '✨ 無料 Gemini API キー登録案内', desc: 'シフト表の写真をAIで自動認識するには、無料の<strong>Gemini APIキー</strong>を1回登録してください。（保存後すぐ写真を取り込めます）', getKey: '🔑 1分で無料 Gemini API キーを取得 →', ph: 'Gemini API キー (AIza...)', save: '保存' },
-              zh: { title: '✨ 免费 Gemini API 密钥注册说明', desc: '使用 AI 自动识别排班表照片前，请先注册一次免费的 <strong>Gemini API 密钥</strong>。（保存后即可直接导入照片）', getKey: '🔑 1分钟免费获取 Gemini API 密钥 →', ph: 'Gemini API 密钥 (AIza...)', save: '保存' }
-            };
-            const gt = gTexts[currentLang] || gTexts.ko;
-            if ($('apiGuideTitleTxt')) $('apiGuideTitleTxt').textContent = gt.title;
-            if ($('apiGuideDescTxt')) $('apiGuideDescTxt').innerHTML = gt.desc;
-            if ($('apiGuideGetKeyBtn')) $('apiGuideGetKeyBtn').textContent = gt.getKey;
-            if ($('apiGuideKeyInput')) { $('apiGuideKeyInput').placeholder = gt.ph; $('apiGuideKeyInput').value = ''; }
-            if ($('apiGuideSaveBtn')) $('apiGuideSaveBtn').textContent = gt.save;
-            if (gm) { gm.classList.remove('hidden'); gm.classList.add('flex'); }
+            openApiGuideModal();
             return;
           }
-          const nm = ($('patExcelNameIn')?.value || irregularCfg.name || '').trim();
+          const nm = ($('patExcelNameIn')?.value || '').trim();
           if (!nm) {
             showToast('표에서 찾을 내 이름을 먼저 입력해 주세요.');
             if ($('patExcelNameIn')) $('patExcelNameIn').focus();
@@ -4361,7 +4396,7 @@
                 c.getContext('2d').drawImage(img, 0, 0, w, h);
                 const b64 = c.toDataURL('image/jpeg', 0.85).split(',')[1] || '';
 
-                const prompt = `이 근무표 사진에서 "${nm}" 이름의 가로 행(줄)을 찾아 1일부터 31일까지 각 날짜의 근무 기호를 추출해 주세요. 가능한 값: ["주","오","야","휴","휴가","연차","반차","주특","야특"]. (D->주, E->오, N->야, MD->주특, /->휴, 연->연차). 목록에 없는 기호(예: A, B, 교육 등)가 적혀 있으면 임의로 바꾸지 말고 적힌 글자 그대로 추출하세요. 반드시 31개 길이의 JSON 배열만 출력하세요.`;
+                const prompt = `이 근무표 사진에서 "${nm}" 이름의 가로 행(줄)을 찾아 1일부터 31일까지 각 날짜의 근무 기호를 추출해 주세요. 가능한 값: ["주","오","야","휴","휴가","연차","반차","주특","야특"]. (D->주, E->오, N->야, MD->주특, /->휴, 연->연차). 목록에 없는 기호(예: A, B, 교육 등)가 적혀 있으면 임의로 바꾸지 말고 적힌 글자 그대로 추출하세요. 만약 사진에 "${nm}" 이름이 정확히 존재하지 않으면 다른 사람 행을 절대 읽지 말고 ["NOT_FOUND"]만 출력하세요. 존재하면 반드시 31개 길이의 JSON 배열만 출력하세요.`;
                 const res = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=' + encodeURIComponent(apiKey), {
                   method: 'POST',
                   headers: { 'Content-Type': 'application/json' },
@@ -4380,6 +4415,10 @@
                 if (!arrMatch) throw new Error('응답 파싱 실패');
                 const arr = JSON.parse(arrMatch[0]);
                 if (!Array.isArray(arr) || !arr.length) throw new Error('인식 결과 없음');
+                if (String(arr[0] || '').toUpperCase() === 'NOT_FOUND') {
+                  showToast(`사진에서 "${nm}" 이름을 찾지 못했습니다. 표에 적힌 이름과 정확히 같아야 합니다.`);
+                  return;
+                }
 
                 const ym = ($('patTargetMonthIn')?.value || (viewYear + '-' + String(viewMonth + 1).padStart(2, '0'))).trim();
                 const [ty, tm] = ym.split('-').map(Number);
