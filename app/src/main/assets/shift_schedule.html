@@ -1660,13 +1660,21 @@
         if (state.myTeam >= cfg.teamCount) state.myTeam = 0;
         if (editingTeamIdx >= cfg.teamCount) editingTeamIdx = state.myTeam;
 
+        const isIrr = (typeof irregularCfg !== 'undefined' && irregularCfg.enabled);
         if ($('appHeaderTitle')) $('appHeaderTitle').textContent = cfg.title;
-        $('myTeamBadgeLabel').textContent = getTeamLabel(state.myTeam);
+        $('myTeamBadgeLabel').textContent = isIrr ? (irregularCfg.name || irrTr('personal')) : getTeamLabel(state.myTeam);
 
         const is3x3 = state.shiftMode === '3x3';
         $('legendAfternoonBadge').classList.toggle('hidden', !is3x3);
         $('legendAfternoonBadge').classList.toggle('inline-flex', is3x3);
         $('overrideAfternoonBtn').classList.toggle('hidden', !is3x3);
+        if ($('teamSelectorGroup') && $('teamSelectorGroup').parentElement) {
+          $('teamSelectorGroup').parentElement.classList.toggle('hidden', isIrr);
+        }
+        if (isIrr) {
+          $('teamSelectorGroup').innerHTML = '';
+          return;
+        }
 
         const now = new Date();
         const miniBadgeClr = (sh) => {
@@ -1688,30 +1696,48 @@
       }
 
       function renderHeroToday(now) {
+        const isIrr = (typeof irregularCfg !== 'undefined' && irregularCfg.enabled);
+        const todayRule = isIrr ? getIrregularRuleOnDate(formatDateISO(now)) : null;
         const todayShift = getShiftForTeamOnDate(state.myTeam, now);
         const meta = SHIFT_META[todayShift] || SHIFT_META['휴'];
         const badge = $('todayShiftBadge');
-        badge.className = `inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-sm font-bold shadow-sm ${meta.heroClass}`;
-        const _ht = getShiftTimeLabel(todayShift);
-        badge.textContent = _ht ? `${getShiftFullLabel(todayShift)} (${_ht})` : getShiftFullLabel(todayShift);
+        if (isIrr) {
+          if (todayRule) {
+            badge.className = `inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-sm font-bold shadow-sm border ${todayRule.badge}`;
+            badge.textContent = `${todayRule.name} (${todayRule.allDay ? irrTr('allDayShort') : (todayRule.start + '~' + todayRule.end)})`;
+          } else {
+            badge.className = 'inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-sm font-bold shadow-sm border bg-slate-100 text-slate-500 border-slate-200';
+            badge.textContent = irrTr('notSet');
+          }
+        } else {
+          badge.className = `inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-sm font-bold shadow-sm ${meta.heroClass}`;
+          const _ht = getShiftTimeLabel(todayShift);
+          badge.textContent = _ht ? `${getShiftFullLabel(todayShift)} (${_ht})` : getShiftFullLabel(todayShift);
+        }
 
         if ($('calTodayMiniDate') && $('calTodayMiniBadge')) {
           const mm = String(now.getMonth() + 1).padStart(2, '0');
           const dd = String(now.getDate()).padStart(2, '0');
           $('calTodayMiniDate').textContent = `${mm}/${dd}`;
-          const miniShort = (sh) => getShiftBadgeShort(sh);
-          const miniStyle = (sh) => {
-            if (sh === '주' || sh === '특주') return 'bg-amber-400 text-slate-950';
-            if (sh === '오') return 'bg-teal-500 text-white';
-            if (sh === '야' || sh === '특야') return 'bg-zinc-900 text-white border border-white/25';
-            if (sh === '휴가') return 'bg-orange-600 text-white';
-            if (sh === '연차') return 'bg-teal-600 text-white';
-            if (sh === '반차') return 'bg-sky-500 text-white';
-            return 'bg-emerald-500 text-slate-950';
-          };
-          const miniText = miniShort(todayShift);
-          $('calTodayMiniBadge').textContent = miniText;
-          $('calTodayMiniBadge').className = `${miniText.length > 1 ? 'px-2 h-7 rounded-full' : 'w-7 h-7 rounded-full'} flex items-center justify-center text-xs font-extrabold shadow-sm leading-none ${miniStyle(todayShift)}`;
+          if (isIrr) {
+            const miniText = todayRule ? todayRule.name : '-';
+            $('calTodayMiniBadge').textContent = miniText;
+            $('calTodayMiniBadge').className = `${miniText.length > 1 ? 'px-2 h-7 rounded-full' : 'w-7 h-7 rounded-full'} flex items-center justify-center text-xs font-extrabold shadow-sm leading-none border ${todayRule ? todayRule.badge : 'bg-slate-700 text-slate-300 border-slate-600'}`;
+          } else {
+            const miniShort = (sh) => getShiftBadgeShort(sh);
+            const miniStyle = (sh) => {
+              if (sh === '주' || sh === '특주') return 'bg-amber-400 text-slate-950';
+              if (sh === '오') return 'bg-teal-500 text-white';
+              if (sh === '야' || sh === '특야') return 'bg-zinc-900 text-white border border-white/25';
+              if (sh === '휴가') return 'bg-orange-600 text-white';
+              if (sh === '연차') return 'bg-teal-600 text-white';
+              if (sh === '반차') return 'bg-sky-500 text-white';
+              return 'bg-emerald-500 text-slate-950';
+            };
+            const miniText = miniShort(todayShift);
+            $('calTodayMiniBadge').textContent = miniText;
+            $('calTodayMiniBadge').className = `${miniText.length > 1 ? 'px-2 h-7 rounded-full' : 'w-7 h-7 rounded-full'} flex items-center justify-center text-xs font-extrabold shadow-sm leading-none ${miniStyle(todayShift)}`;
+          }
         }
 
         const teamCount = getTeamCount();
@@ -3312,6 +3338,11 @@
         });
         if ($('lblCustomShiftNames')) $('lblCustomShiftNames').textContent = currentLang === 'en' ? 'Custom Shift Names (Optional)' : currentLang === 'ja' ? '勤務名の変更 (任意)' : currentLang === 'zh' ? '自定义班次名称 (可选)' : '근무 명칭 변경 (선택)';
         if ($('resetShiftLabelsBtn')) $('resetShiftLabelsBtn').textContent = currentLang === 'en' ? 'Reset' : currentLang === 'ja' ? 'リセット' : currentLang === 'zh' ? '重置' : '초기화';
+        document.querySelectorAll('input[data-custom-shift-label]').forEach((inp) => {
+          const k = inp.getAttribute('data-custom-shift-label');
+          if (ovMap[k]) inp.placeholder = ovMap[k];
+        });
+        if (typeof syncIrrApiBadge === 'function') syncIrrApiBadge();
 
         // Music header & playlist & EQ modal
         
