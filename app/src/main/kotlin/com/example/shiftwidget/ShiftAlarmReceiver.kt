@@ -14,6 +14,7 @@ import android.net.Uri
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
+import android.os.PowerManager
 import androidx.core.app.NotificationCompat
 
 class ShiftAlarmReceiver : BroadcastReceiver() {
@@ -23,6 +24,7 @@ class ShiftAlarmReceiver : BroadcastReceiver() {
         const val ACTION_SNOOZE_ALARM = "com.example.shiftwidget.ACTION_SNOOZE_ALARM"
         const val ACTION_DISMISS_ALARM_UI = "com.example.shiftwidget.ACTION_DISMISS_ALARM_UI"
         private var alarmPlayer: MediaPlayer? = null
+        private var wakeLock: PowerManager.WakeLock? = null
 
         fun stopAlarmSound() {
             try {
@@ -32,6 +34,10 @@ class ShiftAlarmReceiver : BroadcastReceiver() {
                 }
             } catch (_: Exception) {}
             alarmPlayer = null
+            try {
+                wakeLock?.let { if (it.isHeld) it.release() }
+            } catch (_: Exception) {}
+            wakeLock = null
         }
     }
 
@@ -65,10 +71,17 @@ class ShiftAlarmReceiver : BroadcastReceiver() {
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
             )
             val triggerAt = System.currentTimeMillis() + 5 * 60 * 1000L
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                val canExact = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                    alarmManager.canScheduleExactAlarms()
-                } else true
+            val canExact = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                alarmManager.canScheduleExactAlarms()
+            } else true
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP && canExact) {
+                val showIntent = Intent(context, MainActivity::class.java)
+                val showPi = PendingIntent.getActivity(
+                    context, nid + 9500, showIntent,
+                    PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+                )
+                alarmManager.setAlarmClock(AlarmManager.AlarmClockInfo(triggerAt, showPi), snoozePi)
+            } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
                 if (canExact) {
                     alarmManager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAt, snoozePi)
                 } else {
@@ -107,8 +120,14 @@ class ShiftAlarmReceiver : BroadcastReceiver() {
             nm.createNotificationChannel(channel)
         }
 
-        // Play selected alarm music/ringtone via alarm stream (up to 45 seconds)
+        // Acquire short wake lock & play selected alarm music/ringtone via alarm stream (up to 45 seconds)
         stopAlarmSound()
+        try {
+            val pm = context.getSystemService(Context.POWER_SERVICE) as PowerManager
+            wakeLock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "ShiftOn:AlarmWakeLock").apply {
+                acquire(50000L)
+            }
+        } catch (_: Exception) {}
         try {
             alarmPlayer = MediaPlayer().apply {
                 setAudioAttributes(

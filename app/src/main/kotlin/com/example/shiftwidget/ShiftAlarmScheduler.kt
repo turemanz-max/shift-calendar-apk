@@ -88,7 +88,17 @@ object ShiftAlarmScheduler {
                         context, requestCode, intent,
                         PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
                     )
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP && canExact) {
+                        val showIntent = Intent(context, MainActivity::class.java).apply {
+                            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+                        }
+                        val showPi = PendingIntent.getActivity(
+                            context, requestCode + 2000, showIntent,
+                            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+                        )
+                        val info = AlarmManager.AlarmClockInfo(triggerMs, showPi)
+                        alarmManager.setAlarmClock(info, pi)
+                    } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
                         if (canExact) {
                             alarmManager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerMs, pi)
                         } else {
